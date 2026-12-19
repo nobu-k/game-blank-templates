@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { gameReducer, startGame } from './gameState.ts'
-import { boardFrom } from './testBoards.ts'
+import { countTiles, groupAt, hasMoves, isRemovable } from './game.ts'
+import {
+  createBoard,
+  gameReducer,
+  removeTiles,
+  startGame,
+} from './gameState.ts'
+import { boardFrom, draw } from './testBoards.ts'
+import { COLS, ROWS } from './types.ts'
 
 const noBest = { 3: 0, 4: 0, 5: 0 }
 const bottomLeft = { col: 0, row: 0 }
@@ -9,6 +16,41 @@ const twoMoves = boardFrom(`
   0 0 0
   1 1 1
 `)
+
+describe('createBoard', () => {
+  it('fills the board with uniquely identified tiles of the given colors', () => {
+    const tiles = createBoard(3).flat()
+    expect(tiles).toHaveLength(COLS * ROWS)
+    expect(new Set(tiles.map((tile) => tile.id)).size).toBe(COLS * ROWS)
+    expect(new Set(tiles.map((tile) => tile.color))).toEqual(new Set([0, 1, 2]))
+  })
+})
+
+describe('removeTiles', () => {
+  it('drops the tiles above and closes up the columns', () => {
+    const board = boardFrom(`
+      1 . 2
+      0 0 0
+    `)
+    const next = removeTiles(board, groupAt(board, { col: 1, row: 0 }))
+    expect(draw(next)).toBe('1 2')
+  })
+
+  it('keeps every tile accounted for through a whole random game', () => {
+    let board = createBoard(4)
+    while (hasMoves(board)) {
+      const group = board
+        .flatMap((column, col) =>
+          column.map((_, row) => groupAt(board, { col, row })),
+        )
+        .find(isRemovable)!
+      const next = removeTiles(board, group)
+      expect(countTiles(next)).toBe(countTiles(board) - group.length)
+      expect(next.every((column) => column.length > 0)).toBe(true)
+      board = next
+    }
+  })
+})
 
 describe('gameReducer', () => {
   it('scores a removal and ignores single tiles', () => {

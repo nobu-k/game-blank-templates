@@ -1,15 +1,14 @@
 import { useId, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from 'react'
 import {
-  COLS,
-  ROWS,
   clampCell,
   groupAt,
   groupScore,
   isRemovable,
   tileAt,
 } from './game.ts'
-import type { Board as BoardData, Cell, Tile } from './game.ts'
+import { COLS, ROWS } from './types.ts'
+import type { Board as BoardData, Cell, Tile } from './types.ts'
 
 /** Each color also has its own symbol, so color is never the only cue. */
 const TILE_STYLES = [
@@ -55,12 +54,16 @@ function placeTiles(history: readonly BoardData[]): PlacedTile[] {
   return [...placed.values()]
 }
 
+function count(amount: number, noun: string): string {
+  return `${amount} ${noun}${amount === 1 ? '' : 's'}`
+}
+
 function describeGroup(group: readonly Tile[], isTouch: boolean): string {
   if (group.length === 0) return 'Pick two or more matching tiles that touch.'
   const { name } = TILE_STYLES[group[0].color]
   if (!isRemovable(group)) return `A single ${name} tile can’t be removed.`
   const points = groupScore(group.length)
-  const summary = `${group.length} ${name} tiles, ${points} ${points === 1 ? 'point' : 'points'}`
+  const summary = `${count(group.length, `${name} tile`)}, ${count(points, 'point')}`
   return isTouch ? `${summary}. Tap to remove.` : summary
 }
 

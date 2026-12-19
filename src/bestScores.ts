@@ -1,5 +1,5 @@
-import { COLOR_COUNTS } from './game.ts'
-import type { BestScores } from './gameState.ts'
+import { COLOR_COUNTS } from './types.ts'
+import type { BestScores } from './types.ts'
 
 const STORAGE_KEY = 'samegame.best'
 

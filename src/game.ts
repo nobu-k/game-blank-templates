@@ -1,65 +1,59 @@
-/** The rules of SameGame, as pure functions. */
-
-export const COLS = 15
-export const ROWS = 10
-export const CLEAR_BONUS = 1000
-
-export const COLOR_COUNTS = [3, 4, 5] as const
-export type ColorCount = (typeof COLOR_COUNTS)[number]
-
-export interface Tile {
-  readonly id: number
-  readonly color: number
-}
-
 /**
- * Columns from left to right, each listing its tiles from bottom to top.
- * Empty columns are never stored, so removing tiles from the arrays is all it
- * takes to make the rest fall down and close up to the left.
+ * The logic of SameGame as small pure functions, in the order in which the
+ * exercises in learn/ build them up. Each is the solution to one exercise.
  */
-export type Board = readonly (readonly Tile[])[]
+import type { Board, Cell, Column, GameState, Tile } from './types.ts'
 
-/** A position on the board; row 0 is the bottom row. */
-export interface Cell {
-  readonly col: number
-  readonly row: number
-}
-
-export function createBoard(
-  colors: ColorCount,
+/** A random color number from 0 up to, but not including, `colors`. */
+export function randomColor(
+  colors: number,
   random: () => number = Math.random,
-): Board {
-  return Array.from({ length: COLS }, (_, col) =>
-    Array.from({ length: ROWS }, (_, row) => ({
-      id: col * ROWS + row,
-      color: Math.floor(random() * colors),
-    })),
-  )
+): number {
+  return Math.floor(random() * colors)
 }
 
 export function tileAt(board: Board, { col, row }: Cell): Tile | undefined {
   return board[col]?.[row]
 }
 
-/** Every tile connected to the one at `cell` by color, itself included. */
-export function groupAt(board: Board, cell: Cell): Tile[] {
-  const start = tileAt(board, cell)
-  if (!start) return []
+/** The column without `tiles`. Any tiles above them end up further down. */
+export function removeFromColumn(
+  column: Column,
+  tiles: readonly Tile[],
+): Column {
+  return column.filter((tile) => !tiles.includes(tile))
+}
 
+/** The four cells that share an edge with this one, on the board or not. */
+export function neighborsOf({ col, row }: Cell): Cell[] {
+  return [
+    { col: col - 1, row },
+    { col: col + 1, row },
+    { col, row: row - 1 },
+    { col, row: row + 1 },
+  ]
+}
+
+/** The neighbors whose tile has the same color as the tile at `cell`. */
+export function matchingNeighbors(board: Board, cell: Cell): Cell[] {
+  const color = tileAt(board, cell)?.color
+  return neighborsOf(cell).filter(
+    (neighbor) => tileAt(board, neighbor)?.color === color,
+  )
+}
+
+/** Every tile connected by color to the one at `start`, itself included. */
+export function groupAt(board: Board, start: Cell): Tile[] {
   const group = new Set<Tile>()
-  const pending: Cell[] = [cell]
-  for (let next = pending.pop(); next; next = pending.pop()) {
-    const tile = tileAt(board, next)
-    if (!tile || tile.color !== start.color || group.has(tile)) continue
+
+  function visit(cell: Cell) {
+    const tile = tileAt(board, cell)
+    if (!tile || group.has(tile)) return
     group.add(tile)
-    const { col, row } = next
-    pending.push(
-      { col: col - 1, row },
-      { col: col + 1, row },
-      { col, row: row - 1 },
-      { col, row: row + 1 },
-    )
+    matchingNeighbors(board, cell).forEach(visit)
   }
+
+  visit(start)
   return [...group]
 }
 
@@ -67,38 +61,40 @@ export function isRemovable(group: readonly Tile[]): boolean {
   return group.length >= 2
 }
 
+/** The board without its empty columns, so the rest close up to the left. */
+export function closeGaps(board: Board): Board {
+  return board.filter((column) => column.length > 0)
+}
+
+export function countTiles(board: Board): number {
+  return board.flat().length
+}
+
 /** Points for removing a group of `size` tiles. */
 export function groupScore(size: number): number {
   return size < 2 ? 0 : (size - 2) ** 2
 }
 
-export function removeTiles(board: Board, tiles: readonly Tile[]): Board {
-  const removed = new Set(tiles.map((tile) => tile.id))
-  return board
-    .map((column) => column.filter((tile) => !removed.has(tile.id)))
-    .filter((column) => column.length > 0)
-}
-
+/** Whether any two neighbors still match. */
 export function hasMoves(board: Board): boolean {
   return board.some((column, col) =>
-    column.some(
-      ({ color }, row) =>
-        column[row + 1]?.color === color ||
-        board[col + 1]?.[row]?.color === color,
-    ),
+    column.some((_, row) => matchingNeighbors(board, { col, row }).length > 0),
   )
 }
 
-export function countTiles(board: Board): number {
-  return board.reduce((total, column) => total + column.length, 0)
+/** The closest cell with a tile, looking sideways first and then down. */
+export function clampCell(board: Board, cell: Cell): Cell {
+  const clamp = (value: number, max: number) =>
+    Math.max(0, Math.min(value, max))
+
+  const col = clamp(cell.col, board.length - 1)
+  const height = board[col]?.length ?? 0
+  return { col, row: clamp(cell.row, height - 1) }
 }
 
-/** The closest occupied cell, looking sideways first and then down. */
-export function clampCell(board: Board, { col, row }: Cell): Cell {
-  const clampedCol = Math.max(0, Math.min(col, board.length - 1))
-  const height = board[clampedCol]?.length ?? 0
-  return {
-    col: clampedCol,
-    row: Math.max(0, Math.min(row, height - 1)),
-  }
+/** The state one turn earlier, or the same state if there is none. */
+export function undo(state: GameState): GameState {
+  const previous = state.past.at(-1)
+  if (!previous) return state
+  return { ...state, past: state.past.slice(0, -1), present: previous }
 }

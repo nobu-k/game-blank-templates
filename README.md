@@ -12,9 +12,16 @@ npm run dev
 | Command         | What it does                        |
 | --------------- | ----------------------------------- |
 | `npm run dev`   | Start the dev server                |
+| `npm run learn` | Start the exercises (see below)     |
 | `npm run build` | Type-check and build into `dist/`   |
 | `npm test`      | Run the unit tests                  |
 | `npm run lint`  | Lint with oxlint                    |
+
+## Build it yourself
+
+`learn/` turns this game into 13 small programming exercises. You write one
+function at a time, and the game comes to life step by step. Start with
+[`learn/README.md`](learn/README.md).
 
 ## Rules
 
@@ -36,7 +43,9 @@ Ctrl+Z (or ⌘Z) undoes a move while the board has focus.
 
 ## Code
 
-- `src/game.ts`: the rules, as pure functions. Change the board size here; `.tile` and `.board` in `src/index.css` repeat it.
-- `src/gameState.ts`: the reducer for score, undo, restart and best scores
+- `src/types.ts`: the shape of the data, and the board size, which `.tile` and `.board` in `src/index.css` repeat
+- `src/game.ts`: the rules, as small pure functions. They are also the solutions to the exercises.
+- `src/gameState.ts`: combines them into a game with a score, undo, restart and best scores
 - `src/Board.tsx`: drawing, animation and input
 - `src/App.tsx`: the page around the board
+- `learn/`: the exercises

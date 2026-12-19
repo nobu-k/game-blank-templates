@@ -1,34 +1,42 @@
+/** Puts the functions in game.ts together into a game that can be played. */
 import {
-  CLEAR_BONUS,
+  closeGaps,
   groupAt,
   groupScore,
   hasMoves,
   isRemovable,
-  removeTiles,
+  randomColor,
+  removeFromColumn,
+  undo,
 } from './game.ts'
-import type { Board, Cell, ColorCount } from './game.ts'
-
-export type BestScores = Readonly<Record<ColorCount, number>>
-
-export interface Turn {
-  readonly board: Board
-  readonly score: number
-  /** Whether this turn ended the game with a new best score. */
-  readonly isRecord: boolean
-}
-
-export interface GameState {
-  readonly colors: ColorCount
-  readonly best: BestScores
-  readonly past: readonly Turn[]
-  readonly present: Turn
-}
+import { CLEAR_BONUS, COLS, ROWS } from './types.ts'
+import type {
+  BestScores,
+  Board,
+  Cell,
+  ColorCount,
+  GameState,
+  Tile,
+} from './types.ts'
 
 export type GameAction =
   | { type: 'remove'; cell: Cell }
   | { type: 'undo' }
   | { type: 'restart' }
   | { type: 'new'; colors: ColorCount; board: Board }
+
+export function createBoard(colors: ColorCount): Board {
+  return Array.from({ length: COLS }, (_, col) =>
+    Array.from({ length: ROWS }, (_, row) => ({
+      id: col * ROWS + row,
+      color: randomColor(colors),
+    })),
+  )
+}
+
+export function removeTiles(board: Board, tiles: readonly Tile[]): Board {
+  return closeGaps(board.map((column) => removeFromColumn(column, tiles)))
+}
 
 export function startGame(
   colors: ColorCount,
@@ -63,11 +71,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       }
     }
 
-    case 'undo': {
-      const previous = past.at(-1)
-      if (!previous) return state
-      return { ...state, past: past.slice(0, -1), present: previous }
-    }
+    case 'undo':
+      return undo(state)
 
     case 'restart':
       return { ...state, past: [], present: past[0] ?? present }

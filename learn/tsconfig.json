@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "../node_modules/.tmp/tsconfig.learn.tsbuildinfo",
+    "types": ["vite/client", "node"],
+
+    /* The steps start out with parameters and imports that wait to be used. */
+    "noUnusedLocals": false,
+    "noUnusedParameters": false
+  },
+  "include": ["."]
+}

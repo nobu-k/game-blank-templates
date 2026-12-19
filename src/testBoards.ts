@@ -1,6 +1,9 @@
-import type { Board, Tile } from './game.ts'
+import type { Board, Tile } from './types.ts'
 
-/** Builds a board from a drawing: top row first, `.` for an empty cell. */
+/**
+ * Builds a board from a drawing that looks like the screen: the top row comes
+ * first, each number is a color and `.` is an empty cell.
+ */
 export function boardFrom(drawing: string): Board {
   const rows = drawing
     .trim()
@@ -15,9 +18,18 @@ export function boardFrom(drawing: string): Board {
   )
 }
 
-/** The colors of each column, bottom to top, for comparing boards. */
-export function show(board: Board): string {
-  return board
-    .map((column) => column.map((tile) => tile.color).join(''))
-    .join(' | ')
+/** Draws a board the way `boardFrom` reads it, or just some of its tiles. */
+export function draw(
+  board: Board,
+  tiles: readonly Tile[] = board.flat(),
+): string {
+  const height = Math.max(0, ...board.map((column) => column.length))
+  return Array.from({ length: height }, (_, fromTop) =>
+    board
+      .map((column) => {
+        const tile = column[height - 1 - fromTop]
+        return tile && tiles.includes(tile) ? tile.color : '.'
+      })
+      .join(' '),
+  ).join('\n')
 }

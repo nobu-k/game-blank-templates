@@ -1,15 +1,10 @@
 import { useEffect, useMemo, useReducer } from 'react'
 import { Board } from './Board.tsx'
 import { loadBestScores, saveBestScores } from './bestScores.ts'
-import {
-  CLEAR_BONUS,
-  COLOR_COUNTS,
-  countTiles,
-  createBoard,
-  hasMoves,
-} from './game.ts'
-import type { ColorCount } from './game.ts'
-import { gameReducer, startGame } from './gameState.ts'
+import { countTiles, hasMoves } from './game.ts'
+import { createBoard, gameReducer, startGame } from './gameState.ts'
+import { CLEAR_BONUS, COLOR_COUNTS } from './types.ts'
+import type { ColorCount } from './types.ts'
 
 const DEFAULT_COLORS: ColorCount = 4
 
