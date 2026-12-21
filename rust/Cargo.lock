@@ -621,6 +621,7 @@ dependencies = [
  "eframe",
  "egui_kittest",
  "fifteen",
+ "fivedice",
  "flood",
  "fourinarow",
  "kit",
@@ -1211,6 +1212,22 @@ name = "find-msvc-tools"
 version = "0.1.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1"
+
+[[package]]
+name = "fivedice"
+version = "0.1.0"
+dependencies = [
+ "egui_kittest",
+ "kit",
+]
+
+[[package]]
+name = "fivedice-learn"
+version = "0.1.0"
+dependencies = [
+ "fivedice",
+ "kit",
+]
 
 [[package]]
 name = "flate2"
@@ -2990,6 +3007,8 @@ dependencies = [
  "egui_kittest",
  "fifteen",
  "fifteen-learn",
+ "fivedice",
+ "fivedice-learn",
  "flood",
  "flood-learn",
  "fourinarow",
