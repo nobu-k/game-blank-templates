@@ -1,0 +1,254 @@
+/* Echo's own styles. The shared ones are in src/shared/base.css. */
+
+.echo {
+  /* A square board as big as fits, without pushing the buttons below the fold. */
+  width: min(100%, 34rem, max(18rem, 100svh - var(--shell-bar) - 15rem));
+
+  .pads {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    aspect-ratio: 1;
+    gap: clamp(8px, 3.5%, 18px);
+    padding: clamp(4px, 1.5%, 10px);
+    outline: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .pad {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 20%;
+    background: color-mix(in srgb, var(--color) 20%, #1b2b38);
+    box-shadow:
+      inset 0 0 0 2px color-mix(in srgb, var(--color) 55%, transparent),
+      inset 0 -0.3rem 0 rgb(0 0 0 / 0.22);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color 60ms,
+      box-shadow 120ms,
+      scale 90ms ease-out;
+  }
+
+  .pad svg {
+    width: 42%;
+    overflow: visible;
+    fill: var(--color);
+    /* A stroke of the same color rounds the corners of the shapes. */
+    stroke: var(--color);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    transition:
+      fill 60ms,
+      stroke 60ms;
+  }
+
+  /* Which keys press the pad, for people with a keyboard. */
+  .pad-keys {
+    position: absolute;
+    top: 9%;
+    left: 11%;
+    font-size: clamp(0.75rem, 2.2vmin, 0.9375rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: color-mix(in srgb, var(--color) 55%, #fff);
+    opacity: 0.8;
+  }
+
+  @media (pointer: coarse) {
+    .pad-keys {
+      display: none;
+    }
+  }
+
+  @media (hover: hover) {
+    .pads:not(.is-watching) .pad:hover {
+      background-color: color-mix(in srgb, var(--color) 32%, #1b2b38);
+    }
+  }
+
+  .pad.is-lit {
+    background-color: var(--color);
+    box-shadow:
+      0 0 clamp(14px, 5vmin, 44px)
+        color-mix(in srgb, var(--color) 80%, transparent),
+      inset 0 0 0 3px rgb(255 255 255 / 0.5);
+  }
+
+  .pad.is-lit svg {
+    fill: var(--ink);
+    stroke: var(--ink);
+  }
+
+  .pad.is-lit .pad-keys {
+    color: var(--ink);
+  }
+
+  .pad:active {
+    scale: 0.97;
+  }
+
+  .pads.is-watching .pad {
+    cursor: default;
+  }
+
+  .pad:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+
+  /* After a wrong press: that pad shakes, and the right one gets a ring. */
+  .pad.is-wrong {
+    animation: echo-shake 360ms ease-in-out;
+  }
+
+  .pad.is-expected::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border: 3px dashed #fff;
+    border-radius: 23%;
+    animation: echo-due 700ms ease-in-out infinite alternate;
+  }
+
+  /* A pulse squeezed into 1 ms would flicker: keep the ring still. */
+  @media (prefers-reduced-motion: reduce) {
+    .pad.is-expected::after {
+      animation: none;
+    }
+  }
+
+  /* Room for two lines, so the buttons stay put whatever it says. */
+  .readout {
+    min-height: 3em;
+  }
+
+  .result-score small {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .result.is-paused {
+    animation-delay: 0ms;
+  }
+
+  .result.is-paused button {
+    margin-top: 0.875rem;
+  }
+
+  .sound-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-left: 0.75rem;
+  }
+
+  .sound-toggle svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sound-toggle .speaker {
+    fill: currentColor;
+  }
+
+  /* Narrow screens: only the icon, so the buttons fit on one line. */
+  @media (max-width: 26rem) {
+    .controls {
+      column-gap: 0.5rem;
+    }
+
+    .sound-toggle {
+      padding-inline: 0.625rem;
+    }
+
+    .sound-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  .actions {
+    margin-left: auto;
+  }
+
+  .main-button {
+    min-width: 6.5rem;
+  }
+
+  /* Phones held sideways: everything else moves beside the board. */
+  @media (orientation: landscape) and (max-height: 30rem) {
+    & {
+      width: 100%;
+      min-height: calc(100svh - var(--shell-bar));
+      padding-block: 0 0.5rem;
+      display: grid;
+      grid-template-columns: auto 14rem;
+      grid-template-rows: auto auto;
+      place-content: center;
+      gap: 0.75rem 1.25rem;
+    }
+
+    .play-area {
+      grid-area: 1 / 1 / 3 / 2;
+      width: min(100vw - 18rem, 100svh - var(--shell-bar) - 5rem);
+    }
+
+    .readout {
+      margin-top: 0.375rem;
+    }
+
+    .game-top,
+    .controls,
+    .actions {
+      flex-flow: column;
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+
+    .stats {
+      gap: 1rem;
+    }
+
+    .controls {
+      align-self: end;
+    }
+
+    .actions {
+      margin-left: 0;
+    }
+  }
+}
+
+@keyframes echo-shake {
+  25% {
+    translate: -5px 0;
+  }
+
+  75% {
+    translate: 5px 0;
+  }
+}
+
+@keyframes echo-due {
+  from {
+    opacity: 0.3;
+  }
+}

@@ -16,6 +16,7 @@ React and Vite, and run in the browser.
 | Game | What you do | Steps |
 | --- | --- | ---: |
 | [Lights Out](web/learn/lightsout/README.md) | Pressing a light switches it and its neighbors. Switch them all off. | 8 |
+| [Echo](web/learn/echo/README.md) | Watch the pads light up, then play them back. Each round adds one more. | 7 |
 | [Tic-Tac-Toe](web/learn/tictactoe/README.md) | Get three in a row before the computer or a friend does. | 8 |
 | [Memory](web/learn/memory/README.md) | Turn over two cards at a time and find all the pairs in as few turns as you can. | 10 |
 | [Code Breaker](web/learn/codebreaker/README.md) | Crack the hidden code of four colors. After each guess, markers tell you how close you came. | 10 |
