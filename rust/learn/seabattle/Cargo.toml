@@ -1,0 +1,11 @@
+[package]
+name = "seabattle-learn"
+description = "Build Sea Battle yourself, one function at a time."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+kit.workspace = true
+seabattle.workspace = true

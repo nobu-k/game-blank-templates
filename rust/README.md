@@ -57,6 +57,7 @@ No window? `cargo run -p samegame-learn -- --check` shows the same in the termin
 | Dots and Boxes | `cargo run -p dotsandboxes-learn` | 11 |
 | Minesweeper | `cargo run -p minesweeper-learn` | 10 |
 | SameGame | `cargo run -p samegame-learn` | 13 |
+| Sea Battle | `cargo run -p seabattle-learn` | 11 |
 | Doubles | `cargo run -p doubles-learn` | 10 |
 | Reversi | `cargo run -p reversi-learn` | 10 |
 | Bricks | `cargo run -p bricks-learn` | 11 |

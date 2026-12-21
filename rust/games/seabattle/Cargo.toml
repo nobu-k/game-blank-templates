@@ -1,0 +1,13 @@
+[package]
+name = "seabattle"
+description = "Sea Battle: hide your fleet and sink the computer's."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+kit.workspace = true
+
+[dev-dependencies]
+egui_kittest.workspace = true

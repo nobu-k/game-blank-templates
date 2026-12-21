@@ -9,6 +9,7 @@ publish.workspace = true
 [dependencies]
 kit.workspace = true
 samegame.workspace = true
+seabattle.workspace = true
 flood.workspace = true
 pegsolitaire.workspace = true
 wordguess.workspace = true

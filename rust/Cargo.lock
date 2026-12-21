@@ -630,6 +630,7 @@ dependencies = [
  "pegsolitaire",
  "reversi",
  "samegame",
+ "seabattle",
  "snake",
  "sudoku",
  "tictactoe",
@@ -2864,6 +2865,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 
 [[package]]
+name = "seabattle"
+version = "0.1.0"
+dependencies = [
+ "egui_kittest",
+ "kit",
+]
+
+[[package]]
+name = "seabattle-learn"
+version = "0.1.0"
+dependencies = [
+ "kit",
+ "seabattle",
+]
+
+[[package]]
 name = "semver"
 version = "1.0.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2954,6 +2971,8 @@ dependencies = [
  "reversi-learn",
  "samegame",
  "samegame-learn",
+ "seabattle",
+ "seabattle-learn",
  "snake",
  "snake-learn",
  "sudoku",
