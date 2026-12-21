@@ -1,0 +1,381 @@
+/* Nonogram's own styles. The shared ones are in src/shared/base.css. */
+
+.nonogram {
+  /* A square board as big as fits, without pushing the buttons below the fold. */
+  width: min(100%, 40rem, max(20rem, 100svh - var(--shell-bar) - 13rem));
+
+  --empty: #22374a;
+  --empty-lit: #2b4459;
+  --ink: var(--white);
+  --cross: #8aa2b5;
+  --ruler: #4a6880;
+  --clue: #e3ebf0;
+  --clue-done: #5f7a8f;
+
+  .stat-time {
+    min-width: 3.5rem;
+  }
+
+  .board-frame {
+    container-type: inline-size;
+  }
+
+  /* The clues take a band on the top and the left, `--band` squares wide. */
+  .board {
+    --u: calc(100cqi / (var(--size) + var(--band)));
+    --pad: max(1px, var(--u) * 0.06);
+    --seam: 0.5px;
+    display: grid;
+    grid-template-columns: calc(var(--band) * var(--u)) 1fr;
+    grid-template-rows: calc(var(--band) * var(--u)) auto;
+    font-size: calc(var(--u) * 0.44);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    color: var(--clue);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .col-clues,
+  .row-clues {
+    display: grid;
+  }
+
+  .col-clues {
+    grid-area: 1 / 2;
+    grid-template-columns: repeat(var(--size), 1fr);
+  }
+
+  .row-clues {
+    grid-area: 2 / 1;
+    grid-template-rows: repeat(var(--size), 1fr);
+  }
+
+  .clue {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    border-radius: calc(var(--u) * 0.2);
+    transition:
+      color 200ms,
+      background-color 120ms;
+  }
+
+  .col-clues .clue {
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    margin-inline: var(--pad);
+    padding-bottom: calc(var(--u) * 0.18);
+  }
+
+  .row-clues .clue {
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.45em;
+    margin-block: var(--pad);
+    padding-right: calc(var(--u) * 0.25);
+  }
+
+  .clue.is-lit {
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  .clue.is-done {
+    color: var(--clue-done);
+    font-weight: 600;
+  }
+
+  .squares {
+    grid-area: 2 / 2;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: repeat(var(--size), 1fr);
+    grid-template-rows: repeat(var(--size), 1fr);
+    aspect-ratio: 1;
+    outline: none;
+    cursor: pointer;
+    touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* The grid is inside the board, so the frame shows its focus. */
+  .board-frame:has(.squares:focus-visible) {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .square {
+    position: relative;
+    min-width: 0;
+  }
+
+  .face {
+    position: absolute;
+    z-index: 1;
+    inset: var(--pad);
+    display: grid;
+    place-items: center;
+    border-radius: calc(var(--u) * 0.14);
+    background: var(--empty);
+    transition:
+      background-color 120ms,
+      inset 120ms,
+      border-radius 120ms,
+      opacity 300ms,
+      scale 300ms;
+  }
+
+  .square.is-lit .face {
+    background: var(--empty-lit);
+  }
+
+  .square.is-filled .face {
+    background: var(--ink);
+  }
+
+  /* A filled square reaches over to a filled neighbor, so runs show as bars
+     with a thin seam between their squares, which are still easy to count. */
+  .join-up .face {
+    top: var(--seam);
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  .join-down .face {
+    bottom: var(--seam);
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .join-left .face {
+    left: var(--seam);
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  .join-right .face {
+    right: var(--seam);
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .square.is-pointed .face {
+    box-shadow: inset 0 0 0 max(2px, var(--u) * 0.06) rgb(255 255 255 / 0.55);
+  }
+
+  .square.is-filled.is-pointed .face {
+    box-shadow: inset 0 0 0 max(2px, var(--u) * 0.06) var(--blue);
+  }
+
+  .square.is-focused .face {
+    z-index: 2;
+    outline: max(2px, var(--u) * 0.08) solid var(--yellow);
+    outline-offset: max(1px, var(--pad) * 0.5);
+  }
+
+  .shape {
+    width: 70%;
+    height: 70%;
+    overflow: visible;
+  }
+
+  .cross path {
+    fill: none;
+    stroke: var(--cross);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+  }
+
+  /* A thicker line every 5 squares, in the gap between them. */
+  .ruler {
+    position: absolute;
+    z-index: 0;
+    background: var(--ruler);
+    transition: opacity 300ms;
+  }
+
+  .ruler-across {
+    left: 0;
+    right: 0;
+    top: calc(var(--at) * 100% - 1px);
+    height: 2px;
+  }
+
+  .ruler-down {
+    top: 0;
+    bottom: 0;
+    left: calc(var(--at) * 100% - 1px);
+    width: 2px;
+  }
+
+  /* Solved: the filled squares join into the picture and take on its color,
+     in a wave from the top left corner. Everything else fades away. */
+  .board.is-solved {
+    .squares {
+      cursor: default;
+    }
+
+    .face {
+      transition-duration: 450ms;
+      transition-delay: calc(var(--wave) * 45ms);
+    }
+
+    .square.is-filled .face {
+      inset: 0;
+      border-radius: 0;
+      background: var(--picture);
+    }
+
+    .square:not(.is-filled) .face {
+      opacity: 0;
+      scale: 0.4;
+    }
+
+    .ruler {
+      opacity: 0;
+    }
+
+    .clue {
+      color: var(--clue-done);
+    }
+  }
+
+  /* The picture appears first, then the result. */
+  .result {
+    --result-delay: 1.6s;
+  }
+
+  .result p.result-score {
+    margin-bottom: 0;
+  }
+
+  .result-actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  /* Room for two lines, so the buttons stay put whatever it says. */
+  .readout {
+    min-height: 3em;
+  }
+
+  .controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.625rem;
+  }
+
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.625rem 1rem;
+  }
+
+  .segmented span {
+    white-space: nowrap;
+  }
+
+  /* Fill and Cross out say it all, so their legend is only for screen readers. */
+  .mode legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .mode label > span {
+    display: flex;
+    gap: 0.3rem;
+  }
+
+  .mode .shape {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .mode .fill rect {
+    fill: currentColor;
+  }
+
+  .mode .cross path {
+    stroke: currentColor;
+  }
+
+  /* Phones held sideways: everything else moves beside the board. */
+  @media (orientation: landscape) and (max-height: 30rem) {
+    & {
+      width: 100%;
+      min-height: calc(100svh - var(--shell-bar));
+      padding-block: 0 0.5rem;
+      display: grid;
+      grid-template-columns: auto 19rem;
+      grid-template-rows: auto auto;
+      place-content: center;
+      gap: 0.75rem 1.25rem;
+    }
+
+    .play-area {
+      grid-area: 1 / 1 / 3 / 2;
+      width: min(100vw - 22.5rem, 100svh - var(--shell-bar) - 4rem);
+    }
+
+    .readout {
+      margin-top: 0.375rem;
+      font-size: 0.875rem;
+    }
+
+    .result {
+      padding: 0.75rem 1rem 1rem;
+    }
+
+    .result .result-score {
+      font-size: 1.5rem;
+    }
+
+    .choices {
+      flex-flow: column;
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+
+    .stats {
+      gap: 1rem;
+    }
+
+    .controls {
+      align-self: end;
+      gap: 0.5rem;
+    }
+
+    .choices {
+      gap: 0.5rem;
+    }
+
+    .segmented {
+      justify-content: space-between;
+    }
+
+    .segmented label,
+    .actions button {
+      flex: 1;
+    }
+
+    .actions {
+      flex-wrap: nowrap;
+    }
+
+    .segmented span {
+      padding-inline: 0.5rem;
+    }
+  }
+}
