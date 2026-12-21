@@ -1,5 +1,5 @@
 //! The list of games. Add a game here to put it in the window.
 
 pub fn games() -> Vec<kit::Entry> {
-    vec![samegame::entry(), lightsout::entry(), fifteen::entry(), tictactoe::entry(), snake::entry(), minesweeper::entry()]
+    vec![samegame::entry(), lightsout::entry(), fifteen::entry(), tictactoe::entry(), snake::entry(), minesweeper::entry(), memory::entry()]
 }

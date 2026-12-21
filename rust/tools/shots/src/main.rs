@@ -49,6 +49,7 @@ fn learning(game: &str, mode: Mode, ctx: &egui::Context) -> Box<dyn eframe::App>
         "tictactoe" => open(ctx, tictactoe::learning(if mode == Mode::Solved { tictactoe::SOLUTION } else { tictactoe_learn::RULES }), mode),
         "snake" => open(ctx, snake::learning(if mode == Mode::Solved { snake::SOLUTION } else { snake_learn::RULES }), mode),
         "minesweeper" => open(ctx, minesweeper::learning(if mode == Mode::Solved { minesweeper::SOLUTION } else { minesweeper_learn::RULES }), mode),
+        "memory" => open(ctx, memory::learning(if mode == Mode::Solved { memory::SOLUTION } else { memory_learn::RULES }), mode),
         other => panic!("no learning mode for {other}: add it to tools/shots/src/main.rs"),
     }
 }

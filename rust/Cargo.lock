@@ -585,6 +585,7 @@ dependencies = [
  "fifteen",
  "kit",
  "lightsout",
+ "memory",
  "minesweeper",
  "samegame",
  "snake",
@@ -1827,6 +1828,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "memory"
+version = "0.1.0"
+dependencies = [
+ "egui_kittest",
+ "kit",
+]
+
+[[package]]
+name = "memory-learn"
+version = "0.1.0"
+dependencies = [
+ "kit",
+ "memory",
+]
+
+[[package]]
 name = "metal"
 version = "0.32.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2739,6 +2756,8 @@ dependencies = [
  "kit",
  "lightsout",
  "lightsout-learn",
+ "memory",
+ "memory-learn",
  "minesweeper",
  "minesweeper-learn",
  "samegame",
