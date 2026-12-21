@@ -38,7 +38,7 @@ which games have one so far.
 | [Dots and Boxes](web/learn/dotsandboxes/README.md) | Take turns joining dots. Close a box to claim it and draw again: most boxes wins. | 11 | ✓ | ✓ |
 | [Five Dice](web/learn/fivedice/README.md) | Roll five dice up to three times a turn, then score them in one of 13 rows. | 10 | ✓ | – |
 | [Minesweeper](web/learn/minesweeper/README.md) | Find the hidden mines. Each number tells how many touch its square. | 10 | ✓ | ✓ |
-| [Mancala](web/learn/mancala/README.md) | Sow stones around the board, one pit at a time. Land in your store to go again, and fill it the most. | 11 | ✓ | – |
+| [Mancala](web/learn/mancala/README.md) | Sow stones around the board, one pit at a time. Land in your store to go again, and fill it the most. | 11 | ✓ | ✓ |
 | [SameGame](web/learn/samegame/README.md) | Remove groups of matching tiles. The bigger the group, the more points. | 13 | ✓ | ✓ |
 | [Sea Battle](web/learn/seabattle/README.md) | Hide your fleet and take turns firing at the computer's. Sink all its ships before it sinks yours. | 11 | ✓ | ✓ |
 | [Doubles](web/learn/doubles/README.md) | Slide the tiles so that equal numbers meet and double. Can you make 1024? | 10 | ✓ | ✓ |
