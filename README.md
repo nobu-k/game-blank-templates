@@ -18,6 +18,7 @@ React and Vite, and run in the browser.
 | [Lights Out](web/learn/lightsout/README.md) | Pressing a light switches it and its neighbors. Switch them all off. | 8 |
 | [Tic-Tac-Toe](web/learn/tictactoe/README.md) | Get three in a row before the computer or a friend does. | 8 |
 | [Memory](web/learn/memory/README.md) | Turn over two cards at a time and find all the pairs in as few turns as you can. | 10 |
+| [Code Breaker](web/learn/codebreaker/README.md) | Crack the hidden code of four colors. After each guess, markers tell you how close you came. | 10 |
 | [15 Puzzle](web/learn/fifteen/README.md) | Slide the numbered tiles back into order, using the one empty space. | 9 |
 | [Snake](web/learn/snake/README.md) | Steer the snake to the apples. Each one makes it longer, and faster. | 9 |
 | [Minesweeper](web/learn/minesweeper/README.md) | Find the hidden mines. Each number tells how many touch its square. | 10 |
