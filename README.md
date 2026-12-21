@@ -22,6 +22,7 @@ React and Vite, and run in the browser.
 | [Memory](web/learn/memory/README.md) | Turn over two cards at a time and find all the pairs in as few turns as you can. | 10 |
 | [Code Breaker](web/learn/codebreaker/README.md) | Crack the hidden code of four colors. After each guess, markers tell you how close you came. | 10 |
 | [15 Puzzle](web/learn/fifteen/README.md) | Slide the numbered tiles back into order, using the one empty space. | 9 |
+| [Peg Solitaire](web/learn/pegsolitaire/README.md) | Jump a peg over another to take it off the board. Leave just one. | 10 |
 | [Snake](web/learn/snake/README.md) | Steer the snake to the apples. Each one makes it longer, and faster. | 9 |
 | [Four in a Row](web/learn/fourinarow/README.md) | Drop discs into the grid and line up four before the computer or a friend does. | 9 |
 | [Dots and Boxes](web/learn/dotsandboxes/README.md) | Take turns joining dots. Close a box to claim it and draw again: most boxes wins. | 11 |
