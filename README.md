@@ -15,6 +15,7 @@ React and Vite, and run in the browser.
 
 | Game | What you do | Steps |
 | --- | --- | ---: |
+| [Lights Out](web/learn/lightsout/README.md) | Pressing a light switches it and its neighbors. Switch them all off. | 8 |
 | [SameGame](web/learn/samegame/README.md) | Remove groups of matching tiles. The bigger the group, the more points. | 13 |
 
 ## How the exercises work
