@@ -9,6 +9,7 @@ publish.workspace = true
 [dependencies]
 kit.workspace = true
 samegame.workspace = true
+towers.workspace = true
 nonogram.workspace = true
 twentyone.workspace = true
 mancala.workspace = true

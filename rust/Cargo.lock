@@ -636,6 +636,7 @@ dependencies = [
  "snake",
  "sudoku",
  "tictactoe",
+ "towers",
  "twentyone",
  "wordguess",
 ]
@@ -3018,6 +3019,8 @@ dependencies = [
  "sudoku-learn",
  "tictactoe",
  "tictactoe-learn",
+ "towers",
+ "towers-learn",
  "twentyone",
  "twentyone-learn",
  "wordguess",
@@ -3364,6 +3367,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0bb28d6e049a9766c3bd91a8326e6179f5b132dec87906bb97018ef7a2f3431a"
 dependencies = [
  "winnow",
+]
+
+[[package]]
+name = "towers"
+version = "0.1.0"
+dependencies = [
+ "egui_kittest",
+ "kit",
+]
+
+[[package]]
+name = "towers-learn"
+version = "0.1.0"
+dependencies = [
+ "kit",
+ "towers",
 ]
 
 [[package]]

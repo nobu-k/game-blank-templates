@@ -49,6 +49,7 @@ No window? `cargo run -p samegame-learn -- --check` shows the same in the termin
 | Word Guess | `cargo run -p wordguess-learn` | 9 |
 | Memory | `cargo run -p memory-learn` | 10 |
 | Code Breaker | `cargo run -p codebreaker-learn` | 10 |
+| Towers | `cargo run -p towers-learn` | 9 |
 | 15 Puzzle | `cargo run -p fifteen-learn` | 9 |
 | Peg Solitaire | `cargo run -p pegsolitaire-learn` | 10 |
 | Snake | `cargo run -p snake-learn` | 9 |
