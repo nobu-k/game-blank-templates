@@ -53,6 +53,7 @@ fn learning(game: &str, mode: Mode, ctx: &egui::Context) -> Box<dyn eframe::App>
         "codebreaker" => open(ctx, codebreaker::learning(if mode == Mode::Solved { codebreaker::SOLUTION } else { codebreaker_learn::RULES }), mode),
         "bricks" => open(ctx, bricks::learning(if mode == Mode::Solved { bricks::SOLUTION } else { bricks_learn::RULES }), mode),
         "echo" => open(ctx, echo::learning(if mode == Mode::Solved { echo::SOLUTION } else { echo_learn::RULES }), mode),
+        "fourinarow" => open(ctx, fourinarow::learning(if mode == Mode::Solved { fourinarow::SOLUTION } else { fourinarow_learn::RULES }), mode),
         other => panic!("no learning mode for {other}: add it to tools/shots/src/main.rs"),
     }
 }

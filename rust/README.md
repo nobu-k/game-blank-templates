@@ -50,6 +50,7 @@ No window? `cargo run -p samegame-learn -- --check` shows the same in the termin
 | Code Breaker | `cargo run -p codebreaker-learn` | 10 |
 | 15 Puzzle | `cargo run -p fifteen-learn` | 9 |
 | Snake | `cargo run -p snake-learn` | 9 |
+| Four in a Row | `cargo run -p fourinarow-learn` | 9 |
 | Minesweeper | `cargo run -p minesweeper-learn` | 10 |
 | SameGame | `cargo run -p samegame-learn` | 13 |
 | Bricks | `cargo run -p bricks-learn` | 11 |

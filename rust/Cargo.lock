@@ -602,6 +602,7 @@ dependencies = [
  "eframe",
  "egui_kittest",
  "fifteen",
+ "fourinarow",
  "kit",
  "lightsout",
  "memory",
@@ -1207,6 +1208,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e"
 dependencies = [
  "percent-encoding",
+]
+
+[[package]]
+name = "fourinarow"
+version = "0.1.0"
+dependencies = [
+ "egui_kittest",
+ "kit",
+]
+
+[[package]]
+name = "fourinarow-learn"
+version = "0.1.0"
+dependencies = [
+ "fourinarow",
+ "kit",
 ]
 
 [[package]]
@@ -2810,6 +2827,8 @@ dependencies = [
  "egui_kittest",
  "fifteen",
  "fifteen-learn",
+ "fourinarow",
+ "fourinarow-learn",
  "kit",
  "lightsout",
  "lightsout-learn",
