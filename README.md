@@ -28,7 +28,7 @@ which games have one so far.
 | [Word Guess](web/learn/wordguess/README.md) | Find the hidden word one letter at a time, before all the balloons pop. | 9 | ✓ | ✓ |
 | [Memory](web/learn/memory/README.md) | Turn over two cards at a time and find all the pairs in as few turns as you can. | 10 | ✓ | ✓ |
 | [Code Breaker](web/learn/codebreaker/README.md) | Crack the hidden code of four colors. After each guess, markers tell you how close you came. | 10 | ✓ | ✓ |
-| [Towers](web/learn/towers/README.md) | Move the tower to the right peg, one disc at a time, never a disc on a smaller one. | 9 | ✓ | – |
+| [Towers](web/learn/towers/README.md) | Move the tower to the right peg, one disc at a time, never a disc on a smaller one. | 9 | ✓ | ✓ |
 | [15 Puzzle](web/learn/fifteen/README.md) | Slide the numbered tiles back into order, using the one empty space. | 9 | ✓ | ✓ |
 | [Peg Solitaire](web/learn/pegsolitaire/README.md) | Jump a peg over another to take it off the board. Leave just one. | 10 | ✓ | ✓ |
 | [Snake](web/learn/snake/README.md) | Steer the snake to the apples. Each one makes it longer, and faster. | 9 | ✓ | ✓ |
