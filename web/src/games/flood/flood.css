@@ -1,0 +1,333 @@
+/* Flood's own styles. The shared ones are in src/shared/base.css. */
+
+.flood {
+  /* A square board as big as fits, without pushing the buttons below the fold. */
+  width: min(100%, 36rem, max(20rem, 100svh - var(--shell-bar) - 16.75rem));
+
+  .board {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    /* The outline of a region along the edge of the board shows in full. */
+    overflow: visible;
+    outline: none;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Each color, with a darker ink for its mark. */
+  .c-red {
+    --fill: var(--red);
+    --ink: var(--red-ink);
+  }
+
+  .c-yellow {
+    --fill: var(--yellow);
+    --ink: var(--yellow-ink);
+  }
+
+  .c-blue {
+    --fill: var(--blue);
+    --ink: var(--blue-ink);
+  }
+
+  .c-green {
+    --fill: var(--green);
+    --ink: var(--green-ink);
+  }
+
+  .c-purple {
+    --fill: var(--purple);
+    --ink: var(--purple-ink);
+  }
+
+  .c-white {
+    --fill: var(--white);
+    --ink: color-mix(in oklab, var(--board) 60%, var(--white));
+  }
+
+  .c-unknown {
+    --fill: var(--board-line);
+    --ink: transparent;
+  }
+
+  /* A flood spreads from the top-left corner, one diagonal after another. */
+  .square {
+    --delay: calc(var(--wave) * 9ms);
+  }
+
+  .tile {
+    fill: var(--fill);
+    stroke: transparent;
+    stroke-width: 0.04;
+    transform-box: fill-box;
+    transform-origin: center;
+    scale: 0.88;
+    transition:
+      fill 240ms ease-out var(--delay),
+      stroke 240ms ease-out var(--delay),
+      scale 240ms ease-out var(--delay);
+  }
+
+  .mark {
+    fill: var(--ink);
+    transition:
+      fill 240ms ease-out var(--delay),
+      opacity 240ms ease-out var(--delay);
+  }
+
+  /* The region is one solid shape: no gaps, and quieter marks. */
+  .square.in-region .tile {
+    scale: 1;
+    stroke: var(--fill);
+  }
+
+  .square.in-region .mark {
+    opacity: 0.3;
+  }
+
+  /* Clicking the region, or the board after the end, does nothing. */
+  .square.in-region,
+  .board-frame:has(.result) .board {
+    cursor: default;
+  }
+
+  @media (hover: hover) {
+    .square:not(.in-region):hover .tile {
+      filter: brightness(1.12);
+    }
+  }
+
+  /* Where the region ends: a white line on a dark edge. */
+  .edge {
+    fill: none;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    pointer-events: none;
+  }
+
+  .edge-shade {
+    stroke: rgb(13 22 29 / 0.8);
+    stroke-width: 6px;
+  }
+
+  .edge-line {
+    stroke: #fff;
+    stroke-width: 2.5px;
+  }
+
+  .cursor rect {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+    pointer-events: none;
+  }
+
+  .cursor rect:first-child {
+    stroke: rgb(13 22 29 / 0.85);
+    stroke-width: 5px;
+  }
+
+  .cursor rect:last-child {
+    stroke: #fff;
+    stroke-width: 2px;
+    stroke-dasharray: 4 3;
+  }
+
+  /* Room for two lines, so the buttons stay put whatever it says. */
+  .readout {
+    min-height: 3em;
+  }
+
+  /* The buttons to pick a color with */
+  .palette {
+    display: flex;
+    justify-content: center;
+    gap: 0.375rem;
+  }
+
+  .pick {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 4.5rem;
+    min-height: 3rem;
+    padding: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .swatch {
+    width: min(1.75rem, 80%);
+    height: auto;
+    aspect-ratio: 1;
+    transition: scale 100ms;
+  }
+
+  .swatch .tile {
+    scale: 1;
+    transition: none;
+  }
+
+  .swatch .mark {
+    transition: none;
+  }
+
+  .pick:active:not(:disabled) .swatch {
+    scale: 0.88;
+  }
+
+  /* The key for the color, in the corner. */
+  .pick kbd {
+    position: absolute;
+    right: 0.3125rem;
+    bottom: 0.25rem;
+    font: inherit;
+    font-size: 0.6875rem;
+    line-height: 1;
+    color: var(--muted);
+  }
+
+  /* The region's own color: picking it would do nothing. */
+  .pick.is-current {
+    border-style: dashed;
+    background: transparent;
+  }
+
+  .pick.is-current .swatch {
+    opacity: 0.35;
+  }
+
+  .pick.is-pointed {
+    border-color: var(--accent);
+  }
+
+  .pick.is-hint {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
+    animation: flood-hint 700ms ease-in-out 3;
+  }
+
+  .result-score small {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .result-actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.875rem;
+  }
+
+  .segmented span {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 22rem) {
+    .palette {
+      gap: 0.25rem;
+    }
+
+    .segmented span {
+      padding-inline: 0.5rem;
+    }
+  }
+
+  /* No keys on touch screens, so no key numbers either. */
+  @media (hover: none) {
+    .pick kbd {
+      display: none;
+    }
+
+    .pick {
+      min-height: 2.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tile,
+    .mark {
+      transition-delay: 0s;
+    }
+  }
+
+  /* Phones held sideways: everything else moves beside the board. */
+  @media (orientation: landscape) and (max-height: 30rem) {
+    & {
+      width: 100%;
+      min-height: calc(100svh - var(--shell-bar));
+      padding-block: 0 0.5rem;
+      display: grid;
+      grid-template-columns: auto 16rem;
+      grid-template-rows: auto auto auto;
+      place-content: center;
+      gap: 0.75rem 1.25rem;
+    }
+
+    .play-area {
+      grid-area: 1 / 1 / 4 / 2;
+      width: min(100vw - 20rem, 100svh - var(--shell-bar) - 5.25rem);
+    }
+
+    .readout {
+      margin-top: 0.375rem;
+      font-size: 0.9375rem;
+    }
+
+    .stats {
+      gap: 1rem;
+    }
+
+    .stat {
+      min-width: 0;
+    }
+
+    .palette {
+      flex-wrap: wrap;
+      align-self: start;
+    }
+
+    .pick {
+      flex-basis: calc((100% - 0.75rem) / 3);
+      max-width: none;
+      min-height: 2.5rem;
+    }
+
+    .swatch {
+      width: 1.5rem;
+    }
+
+    .controls {
+      flex-flow: column;
+      align-items: stretch;
+      align-self: end;
+    }
+
+    .segmented {
+      justify-content: space-between;
+    }
+
+    .segmented span {
+      padding-inline: 0.5rem;
+    }
+
+    .actions {
+      flex-wrap: nowrap;
+    }
+
+    .actions button {
+      flex: 1 1 auto;
+      padding-inline: 0.5rem;
+    }
+  }
+}
+
+@keyframes flood-hint {
+  50% {
+    translate: 0 -3px;
+  }
+}
