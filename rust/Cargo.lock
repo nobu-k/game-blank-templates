@@ -462,6 +462,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "bricks"
+version = "0.1.0"
+dependencies = [
+ "egui_kittest",
+ "kit",
+]
+
+[[package]]
+name = "bricks-learn"
+version = "0.1.0"
+dependencies = [
+ "bricks",
+ "kit",
+]
+
+[[package]]
 name = "bumpalo"
 version = "3.20.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -580,6 +596,7 @@ dependencies = [
 name = "classic-games"
 version = "0.1.0"
 dependencies = [
+ "bricks",
  "codebreaker",
  "eframe",
  "egui_kittest",
@@ -2765,6 +2782,8 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 name = "shots"
 version = "0.1.0"
 dependencies = [
+ "bricks",
+ "bricks-learn",
  "classic-games",
  "codebreaker",
  "codebreaker-learn",

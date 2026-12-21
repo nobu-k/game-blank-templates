@@ -15,6 +15,8 @@ egui_kittest = { version = "0.33", features = ["eframe"] }
 kit = { path = "kit" }
 samegame = { path = "games/samegame" }
 samegame-learn = { path = "learn/samegame" }
+bricks = { path = "games/bricks" }
+bricks-learn = { path = "learn/bricks" }
 codebreaker = { path = "games/codebreaker" }
 codebreaker-learn = { path = "learn/codebreaker" }
 memory = { path = "games/memory" }
