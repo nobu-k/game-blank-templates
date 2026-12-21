@@ -1,0 +1,448 @@
+/* Sea Battle's own styles. The shared ones are in src/shared/base.css. */
+
+.seabattle {
+  /* Two square grids side by side, as big as fits above the buttons. */
+  width: min(
+    100%,
+    66rem,
+    max(20rem, (100svh - var(--shell-bar) - 17rem) * 2 + 5rem)
+  );
+
+  --label: #7f97aa;
+  --splash: #a9bccb;
+
+  .stats {
+    gap: 1.25rem;
+  }
+
+  .stat {
+    min-width: 0;
+  }
+
+  .seas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'own target'
+      'readout readout';
+    gap: 0 1.5rem;
+  }
+
+  .sea-own {
+    grid-area: own;
+  }
+
+  .sea-target {
+    grid-area: target;
+  }
+
+  .readout {
+    grid-area: readout;
+  }
+
+  .sea-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-bottom: 0.375rem;
+  }
+
+  .sea-title {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+
+  /* The ships of a side, each as long as it is */
+  .roster {
+    display: flex;
+    align-items: center;
+    gap: 0.3125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .roster-ship svg {
+    display: block;
+    height: 0.75rem;
+    width: auto;
+    overflow: visible;
+  }
+
+  .roster-ship path {
+    fill: var(--muted);
+    stroke: var(--muted);
+    stroke-width: 1.4;
+  }
+
+  .roster-ship.is-waiting path {
+    fill: none;
+  }
+
+  .roster-ship.is-next path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-dasharray: 3 2;
+  }
+
+  .roster-ship.is-placed path,
+  .roster-ship.is-afloat path {
+    fill: var(--text);
+    stroke: var(--text);
+  }
+
+  .roster-ship.is-sunk path {
+    fill: var(--red);
+    stroke: var(--red);
+    opacity: 0.55;
+  }
+
+  .roster-ship.is-sunk .strike {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    opacity: 1;
+  }
+
+  /* A grid */
+  .board {
+    outline: none;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .board svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .board.is-active {
+    cursor: pointer;
+  }
+
+  .board.is-waiting {
+    cursor: progress;
+  }
+
+  .label text {
+    fill: var(--label);
+    font-size: 4.1px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  .water {
+    fill: var(--board-line);
+  }
+
+  .hull {
+    transition:
+      fill 200ms,
+      opacity 200ms;
+  }
+
+  .ship-afloat .hull {
+    fill: var(--white);
+  }
+
+  .ship-afloat .turret {
+    fill: var(--label);
+  }
+
+  .ship-sunk .hull {
+    fill: var(--red-ink);
+    stroke: var(--red);
+    stroke-width: 0.6;
+  }
+
+  .ship-sunk .turret {
+    display: none;
+  }
+
+  /* The computer's ships that were still afloat when you lost */
+  .ship-revealed .hull {
+    fill: none;
+    stroke: var(--white);
+    stroke-width: 0.7;
+    stroke-dasharray: 2 1.2;
+  }
+
+  .ship-revealed .turret {
+    fill: var(--label);
+  }
+
+  /* The ship you are placing: green where it can go, dashed red where not */
+  .ship-ghost .hull {
+    fill: var(--green);
+    opacity: 0.85;
+  }
+
+  .ship-ghost .turret {
+    fill: var(--green-ink);
+  }
+
+  .ship-blocked .hull {
+    fill: rgb(238 90 82 / 0.22);
+    stroke: var(--red);
+    stroke-width: 0.8;
+    stroke-dasharray: 1.6 1.2;
+  }
+
+  /* Shots: a ring for a miss, a red disc with a cross for a hit, a white
+     cross on a dark red ship once it's sunk. */
+  .shot {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: seabattle-shot 220ms ease-out backwards;
+  }
+
+  .shot-miss circle {
+    fill: none;
+    stroke: var(--splash);
+    stroke-width: 1.1;
+  }
+
+  .shot-hit circle {
+    fill: var(--red);
+  }
+
+  .shot-hit path {
+    fill: none;
+    stroke: var(--red-ink);
+    stroke-width: 1.2;
+    stroke-linecap: round;
+  }
+
+  .shot-sunk path {
+    fill: none;
+    stroke: var(--white);
+    stroke-width: 1.1;
+    stroke-linecap: round;
+  }
+
+  .last-shot {
+    fill: none;
+    stroke: var(--yellow);
+    stroke-width: 0.8;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: seabattle-last 500ms ease-out;
+  }
+
+  .cursor {
+    pointer-events: none;
+  }
+
+  .cursor-aim circle,
+  .cursor-aim path {
+    fill: none;
+    stroke: var(--yellow);
+    stroke-width: 0.9;
+    stroke-linecap: round;
+  }
+
+  .cursor-taken rect {
+    fill: none;
+    stroke: var(--label);
+    stroke-width: 0.7;
+    stroke-dasharray: 1.5 1;
+  }
+
+  .cursor-anchor rect {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 0.8;
+  }
+
+  /* Over the enemy's grid until the battle starts */
+  .sea-note {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 2rem;
+    border-radius: 14px;
+    text-align: center;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--white);
+    background: rgb(22 36 47 / 0.72);
+    text-wrap: balance;
+  }
+
+  .result {
+    animation-delay: 700ms;
+  }
+
+  .controls .actions {
+    margin-left: auto;
+  }
+
+  .segmented:disabled :is(input, label) {
+    cursor: default;
+  }
+
+  /* One grid above the other: in battle the enemy's comes first. Phones
+     held sideways get their own layout below. */
+  @media (max-width: 44rem) and (orientation: portrait),
+    (max-width: 44rem) and (min-height: 30.0625rem) {
+    & {
+      width: 100%;
+    }
+
+    .stats {
+      gap: 1rem;
+    }
+
+    .seas {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        'target'
+        'readout'
+        'own';
+    }
+
+    &.is-placing .seas {
+      grid-template-areas:
+        'own'
+        'readout';
+    }
+
+    /* Small enough to keep the buttons in view while you place your ships. */
+    .sea {
+      width: min(100%, max(18rem, 100svh - var(--shell-bar) - 19rem));
+      justify-self: center;
+    }
+
+    /* Room for two lines, so the buttons don't jump about. */
+    .readout {
+      min-height: 3em;
+    }
+
+    &.is-placing .sea-target {
+      display: none;
+    }
+
+    &.is-battle .readout {
+      margin-bottom: 0.75rem;
+    }
+
+    .roster-ship svg {
+      height: 0.625rem;
+    }
+
+    /* The buttons fill up the rows, beside the level if there is room. */
+    .controls {
+      justify-content: flex-start;
+      gap: 0.5rem;
+    }
+
+    .controls .actions {
+      display: contents;
+    }
+
+    .actions button {
+      flex: 1 1 auto;
+    }
+  }
+
+  /* Phones held sideways: the grids side by side, the rest beside them. */
+  @media (orientation: landscape) and (max-height: 30rem) {
+    & {
+      width: 100%;
+      min-height: calc(100svh - var(--shell-bar));
+      padding-block: 0 0.5rem;
+      display: grid;
+      grid-template-columns: auto 13rem;
+      grid-template-rows: auto auto;
+      place-content: center;
+      gap: 0.5rem 1rem;
+    }
+
+    .seas {
+      grid-area: 1 / 1 / 3 / 2;
+      align-self: center;
+      width: min(100vw - 17rem, (100svh - var(--shell-bar) - 5rem) * 2 + 1rem);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-areas:
+        'own target'
+        'readout readout';
+      gap: 0 1rem;
+    }
+
+    &.is-placing .sea-target {
+      display: block;
+    }
+
+    .sea-title {
+      font-size: 0.9375rem;
+    }
+
+    .roster {
+      display: none;
+    }
+
+    .sea-note {
+      padding: 0.75rem;
+      font-size: 0.875rem;
+    }
+
+    .readout {
+      margin-top: 0.375rem;
+      font-size: 0.875rem;
+    }
+
+    .game-top,
+    .controls,
+    .actions {
+      flex-flow: column;
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.25rem 1rem;
+    }
+
+    .controls {
+      align-self: end;
+    }
+
+    .controls .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin-left: 0;
+    }
+
+    .actions button:only-child {
+      grid-column: span 2;
+    }
+  }
+}
+
+/* Keyframes can't be nested, so their names start with the game's. */
+
+@keyframes seabattle-shot {
+  from {
+    scale: 0.3;
+    opacity: 0;
+  }
+}
+
+@keyframes seabattle-last {
+  from {
+    scale: 2;
+    opacity: 0;
+  }
+}

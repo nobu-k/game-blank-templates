@@ -29,6 +29,7 @@ React and Vite, and run in the browser.
 | [Dots and Boxes](web/learn/dotsandboxes/README.md) | Take turns joining dots. Close a box to claim it and draw again: most boxes wins. | 11 |
 | [Minesweeper](web/learn/minesweeper/README.md) | Find the hidden mines. Each number tells how many touch its square. | 10 |
 | [SameGame](web/learn/samegame/README.md) | Remove groups of matching tiles. The bigger the group, the more points. | 13 |
+| [Sea Battle](web/learn/seabattle/README.md) | Hide your fleet and take turns firing at the computer's. Sink all its ships before it sinks yours. | 11 |
 | [Doubles](web/learn/doubles/README.md) | Slide the tiles so that equal numbers meet and double. Can you make 1024? | 10 |
 | [Reversi](web/learn/reversi/README.md) | Trap your opponent's discs between yours to flip them. Most discs wins. | 10 |
 | [Bricks](web/learn/bricks/README.md) | Bounce the ball off your paddle and break every brick in the wall. | 11 |
