@@ -1,0 +1,44 @@
+"""
+Step 9: look further ahead
+
+This is the brain of the computer on Hard, and the biggest step. Take your
+time!
+
+Return how the game goes for `disc` if both players play their best for
+the next `depth` discs: 1 if `disc` surely wins by then, -1 if it surely
+loses, and 0 if nobody has won by then, or the board is full.
+
+Playing your best means picking the move that turns out best for you. To
+know which one that is, you need to know how the game goes after each move.
+That's what this function finds out, so it calls itself:
+
+  1. If there's a winner, return 1 if it's `disc` and -1 if it isn't.
+  2. If `depth` is 0 or the board is full, stop looking: return 0.
+  3. Find out whose turn it is: turn = next_disc(board)
+  4. For each column with room, drop `turn` there and call minimax on the
+     new board, with the same `disc` as before and depth - 1. Collect the
+     results in a list.
+  5. If it's `disc`'s turn, they pick the move that's best for them:
+     return the highest result. If not, the other player picks the move
+     that's worst for `disc`: return the lowest.
+
+Max for you, min for the other player: that's why it's called minimax.
+Point 2 makes sure it stops. A game of Four in a Row can go trillions of
+ways, far too many to try them all, so each call looks one disc less far.
+
+The computer on Hard asks minimax about every column, 4 discs deep, and
+picks the best one nearest the middle. Right now every column gives 0, so
+Hard takes a win when it sees one, and otherwise drops into the middle.
+"""
+
+from games.fourinarow.model import Board, Disc
+from learn.fourinarow.step02_drop_disc import drop_disc
+from learn.fourinarow.step03_next_disc import next_disc
+from learn.fourinarow.step04_valid_columns import valid_columns
+from learn.fourinarow.step06_winner import winner
+from learn.fourinarow.step07_is_full import is_full
+
+
+def minimax(board: Board, disc: Disc, depth: int) -> int:
+    # TODO: replace this line.
+    return 0
