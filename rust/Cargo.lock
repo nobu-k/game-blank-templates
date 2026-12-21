@@ -462,6 +462,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "blocks"
+version = "0.1.0"
+dependencies = [
+ "egui_kittest",
+ "kit",
+]
+
+[[package]]
+name = "blocks-learn"
+version = "0.1.0"
+dependencies = [
+ "blocks",
+ "kit",
+]
+
+[[package]]
 name = "bricks"
 version = "0.1.0"
 dependencies = [
@@ -596,6 +612,7 @@ dependencies = [
 name = "classic-games"
 version = "0.1.0"
 dependencies = [
+ "blocks",
  "bricks",
  "codebreaker",
  "echo",
@@ -2817,6 +2834,8 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 name = "shots"
 version = "0.1.0"
 dependencies = [
+ "blocks",
+ "blocks-learn",
  "bricks",
  "bricks-learn",
  "classic-games",
