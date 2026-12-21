@@ -1,0 +1,283 @@
+/* Reversi's own styles. The shared ones are in src/shared/base.css. */
+
+.reversi {
+  /* As wide as fits, without pushing the buttons below the fold. */
+  width: min(100%, 36rem, max(19rem, 100svh - var(--shell-bar) - 14rem));
+
+  --square: var(--board-line);
+  --square-last: #2f475b;
+
+  /* The disc counts, with a disc beside each name */
+  .stat {
+    min-width: 5.5rem;
+    padding-bottom: 0.125rem;
+    border-bottom: 3px solid transparent;
+    transition: border-color 160ms;
+  }
+
+  .stat.is-turn {
+    border-color: var(--accent);
+  }
+
+  .stat dt {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .disc.stat-disc {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 2px;
+    border-radius: 6px;
+    background: var(--board);
+  }
+
+  .board {
+    display: grid;
+    grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
+    gap: clamp(2px, 0.6vw, 4px);
+    aspect-ratio: 1;
+    outline: none;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .board.is-waiting {
+    cursor: progress;
+  }
+
+  .square {
+    position: relative;
+    display: grid;
+    place-items: center;
+    border-radius: 12%;
+    background: var(--square);
+    transition: background-color 160ms;
+  }
+
+  .board.is-playable .square.is-move {
+    cursor: pointer;
+  }
+
+  /* The square of the latest disc stays a little lighter. */
+  .square.is-last {
+    background: var(--square-last);
+  }
+
+  .disc {
+    grid-area: 1 / 1;
+    width: 84%;
+    height: 84%;
+    overflow: visible;
+  }
+
+  .disc-yellow circle {
+    fill: var(--yellow);
+    stroke: var(--yellow-ink);
+    stroke-width: 0.75;
+  }
+
+  .disc-purple circle {
+    fill: none;
+    stroke: var(--purple);
+    stroke-width: 5;
+  }
+
+  /* Where you can play: a small disc of yours, which grows under the mouse
+     or the keyboard cursor. */
+  .disc.ghost {
+    width: 30%;
+    height: 30%;
+    opacity: 0.6;
+    transition:
+      width 140ms ease-out,
+      height 140ms ease-out,
+      opacity 140ms;
+  }
+
+  .square.is-target .disc.ghost {
+    width: 84%;
+    height: 84%;
+    opacity: 0.5;
+  }
+
+  /* On the discs that would flip: a small disc of the one who plays. */
+  .disc.flip-mark {
+    width: 34%;
+    height: 34%;
+    animation: reversi-appear 140ms ease-out backwards;
+  }
+
+  .disc-yellow.flip-mark circle {
+    stroke: var(--board);
+    stroke-width: 2.5;
+    paint-order: stroke;
+  }
+
+  .disc-purple.flip-mark circle {
+    stroke-width: 6;
+  }
+
+  .disc.is-new {
+    animation: reversi-place 220ms cubic-bezier(0.3, 0, 0.3, 1.4) backwards;
+  }
+
+  /* A flip: the old disc narrows to an edge, and the new one widens again. */
+  .disc.flip-out {
+    animation: reversi-flip-out 130ms ease-in var(--delay, 0ms) forwards;
+  }
+
+  .disc.flip-in {
+    animation: reversi-flip-in 130ms ease-out calc(var(--delay, 0ms) + 130ms)
+      backwards;
+  }
+
+  .board:focus .square.is-focused {
+    outline: clamp(2px, 0.4vw, 3px) solid #fff;
+    outline-offset: -1px;
+  }
+
+  /* Give the last flips a moment before the result covers the middle. */
+  .result {
+    --result-delay: 900ms;
+  }
+
+  .result-score {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  .disc.result-disc {
+    width: 2rem;
+    height: 2rem;
+    padding: 3px;
+    border-radius: 8px;
+    background: var(--board);
+  }
+
+  .actions {
+    margin-left: auto;
+  }
+
+  /* Narrow screens: Players and New game share a row. */
+  @media (max-width: 30rem) {
+    .controls {
+      gap: 0.75rem 1rem;
+    }
+
+    .controls > .segmented:first-child {
+      order: 1;
+    }
+
+    .actions {
+      order: 2;
+    }
+  }
+
+  .segmented:disabled span {
+    opacity: 0.45;
+  }
+
+  .segmented:disabled :is(input, label) {
+    cursor: default;
+  }
+
+  .segmented:disabled label:hover span {
+    border-color: var(--control-edge);
+  }
+
+  .segmented:disabled input:checked + span {
+    border-color: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .disc {
+      --delay: 0ms !important;
+    }
+  }
+
+  /* Phones held sideways: everything else moves beside the board. */
+  @media (orientation: landscape) and (max-height: 30rem) {
+    & {
+      width: 100%;
+      min-height: calc(100svh - var(--shell-bar));
+      padding-block: 0 0.5rem;
+      display: grid;
+      grid-template-columns: auto auto;
+      grid-template-rows: auto auto;
+      place-content: center;
+      gap: 0.75rem 1.5rem;
+    }
+
+    .play-area {
+      grid-area: 1 / 1 / 3 / 2;
+      /* Room for two lines of text under the board */
+      width: min(100vw - 22rem, 100svh - var(--shell-bar) - 5rem);
+    }
+
+    .readout {
+      margin-top: 0.375rem;
+    }
+
+    .game-top,
+    .controls,
+    .actions {
+      flex-flow: column;
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+
+    .stats {
+      gap: 1rem;
+    }
+
+    .stat {
+      min-width: 0;
+    }
+
+    .controls {
+      align-self: end;
+    }
+
+    .actions {
+      margin-left: 0;
+    }
+
+    .segmented {
+      justify-content: flex-start;
+    }
+  }
+}
+
+/* Keyframes can't be nested, so their names start with the game's. */
+
+@keyframes reversi-place {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+
+@keyframes reversi-flip-out {
+  to {
+    scale: 0 1;
+  }
+}
+
+@keyframes reversi-flip-in {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes reversi-appear {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
