@@ -625,6 +625,7 @@ dependencies = [
  "fourinarow",
  "kit",
  "lightsout",
+ "mancala",
  "memory",
  "minesweeper",
  "pegsolitaire",
@@ -1945,6 +1946,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "mancala"
+version = "0.1.0"
+dependencies = [
+ "egui_kittest",
+ "kit",
+]
+
+[[package]]
+name = "mancala-learn"
+version = "0.1.0"
+dependencies = [
+ "kit",
+ "mancala",
+]
+
+[[package]]
 name = "memchr"
 version = "2.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2961,6 +2978,8 @@ dependencies = [
  "kit",
  "lightsout",
  "lightsout-learn",
+ "mancala",
+ "mancala-learn",
  "memory",
  "memory-learn",
  "minesweeper",
