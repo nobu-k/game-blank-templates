@@ -60,6 +60,7 @@ fn learning(game: &str, mode: Mode, ctx: &egui::Context) -> Box<dyn eframe::App>
         "dotsandboxes" => open(ctx, dotsandboxes::learning(if mode == Mode::Solved { dotsandboxes::SOLUTION } else { dotsandboxes_learn::RULES }), mode),
         "doubles" => open(ctx, doubles::learning(if mode == Mode::Solved { doubles::SOLUTION } else { doubles_learn::RULES }), mode),
         "wordguess" => open(ctx, wordguess::learning(if mode == Mode::Solved { wordguess::SOLUTION } else { wordguess_learn::RULES }), mode),
+        "pegsolitaire" => open(ctx, pegsolitaire::learning(if mode == Mode::Solved { pegsolitaire::SOLUTION } else { pegsolitaire_learn::RULES }), mode),
         other => panic!("no learning mode for {other}: add it to tools/shots/src/main.rs"),
     }
 }
