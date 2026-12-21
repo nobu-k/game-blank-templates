@@ -47,7 +47,7 @@ which games have one so far.
 | [Checkers](web/learn/checkers/README.md) | Move diagonally and jump over your opponent's pieces to take them. Reach the far side to crown a king. | 11 | ✓ | – |
 | [Bricks](web/learn/bricks/README.md) | Bounce the ball off your paddle and break every brick in the wall. | 11 | ✓ | ✓ |
 | [Falling Blocks](web/learn/blocks/README.md) | Turn and move the falling pieces to fill whole rows before the pile reaches the top. | 12 | ✓ | – |
-| [Sudoku](web/learn/sudoku/README.md) | Fill the grid so that every row, column and box holds the digits 1 to 9 once. | 11 | ✓ | – |
+| [Sudoku](web/learn/sudoku/README.md) | Fill the grid so that every row, column and box holds the digits 1 to 9 once. | 11 | ✓ | ✓ |
 | [Nonogram](web/learn/nonogram/README.md) | Fill in squares so each row and column matches its numbers, and a picture appears. | 9 | ✓ | – |
 
 ## How the exercises work
