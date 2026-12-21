@@ -30,7 +30,7 @@ which games have one so far.
 | [Code Breaker](web/learn/codebreaker/README.md) | Crack the hidden code of four colors. After each guess, markers tell you how close you came. | 10 | ✓ | ✓ |
 | [Towers](web/learn/towers/README.md) | Move the tower to the right peg, one disc at a time, never a disc on a smaller one. | 9 | ✓ | – |
 | [15 Puzzle](web/learn/fifteen/README.md) | Slide the numbered tiles back into order, using the one empty space. | 9 | ✓ | ✓ |
-| [Peg Solitaire](web/learn/pegsolitaire/README.md) | Jump a peg over another to take it off the board. Leave just one. | 10 | ✓ | – |
+| [Peg Solitaire](web/learn/pegsolitaire/README.md) | Jump a peg over another to take it off the board. Leave just one. | 10 | ✓ | ✓ |
 | [Snake](web/learn/snake/README.md) | Steer the snake to the apples. Each one makes it longer, and faster. | 9 | ✓ | ✓ |
 | [Flood](web/learn/flood/README.md) | Pick colors to flood the board from the top-left corner. Fill it within the moves. | 9 | ✓ | – |
 | [Maze](web/learn/maze/README.md) | Find the way from the top left to the flag. Every round has a new maze. | 9 | ✓ | – |
