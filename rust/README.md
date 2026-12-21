@@ -1,0 +1,74 @@
+# Classic games in Rust
+
+The same games as the web and Python versions, as desktop programs made with
+[egui](https://github.com/emilk/egui). They run on Windows, macOS and Linux;
+the learning mode's automatic rebuild is tested on Linux.
+
+## Set up
+
+Install Rust 1.91 or newer from <https://rustup.rs>. On Linux you may also
+need the development packages for X11 or Wayland and OpenGL, which most
+desktops already have. The first build downloads and compiles the libraries
+and takes a minute or two; after that it's quick.
+
+## Play
+
+In this folder:
+
+```sh
+cargo run                    # pick a game from the list
+cargo run -- samegame        # or open one directly
+```
+
+## Build the games yourself
+
+Each game has its own learning crate in `learn/<game>/`:
+
+```sh
+cargo run -p samegame-learn
+```
+
+The game's rules are small functions in `learn/<game>/src/`, one file per
+step, numbered in the order to write them. They start out too simple, so the
+game runs from the start but doesn't work properly yet.
+
+The panel beside the game says which file to open. Write the function and
+save: the program notices, rebuilds itself with your code, checks it and
+starts again. If your code doesn't compile, the panel shows Rust's error
+message instead. When every check passes, the panel says what to try in the
+game, and moves on to the next step. Stuck? Open the hint. Every solution is
+in `games/<game>/src/game.rs`, under the same name.
+
+No window? `cargo run -p samegame-learn -- --check` shows the same in the terminal.
+
+| Game | Learn with | Steps |
+| --- | --- | ---: |
+| SameGame | `cargo run -p samegame-learn` | 13 |
+
+## Test
+
+```sh
+cargo test --workspace
+```
+
+This checks every step on the finished functions and plays each game through
+its window, without showing it.
+
+## How it's organized
+
+- `games/<game>/`: the finished game, a library. `game.rs` holds only the
+  functions learners write; `lib.rs` has the `Rules` table with one entry
+  per function, and `SOLUTION`, which fills it with the finished ones;
+  `app.rs` draws the game and handles input, calling every rule through the
+  table; `steps.rs` has the goal, hint and checks of each step.
+- `learn/<game>/`: the exercises. `src/stepNN_*.rs` are the files learners
+  edit; `lib.rs` fills a `Rules` table with them, and `main.rs` starts
+  learning mode with it.
+- `kit/`: colors, drawing helpers, the list of games, the checks, the guide,
+  and learning mode, which checks the learner's code in a second process (so
+  a function that never stops can't take the window with it), and rebuilds
+  and restarts when a file is saved.
+- `play/`: the program with every game in it.
+- `tools/shots/`: draws any screen to a PNG without opening a window.
+
+To add a game, see [ADDING_A_GAME.md](ADDING_A_GAME.md).

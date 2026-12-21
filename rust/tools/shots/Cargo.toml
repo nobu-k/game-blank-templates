@@ -1,0 +1,15 @@
+[package]
+name = "shots"
+description = "Pictures of the games without a screen, to check how they look."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+kit.workspace = true
+eframe.workspace = true
+egui_kittest = { workspace = true, features = ["wgpu", "snapshot"] }
+classic-games = { path = "../../play" }
+samegame.workspace = true
+samegame-learn.workspace = true

@@ -1,0 +1,17 @@
+[workspace]
+resolver = "3"
+members = ["kit", "games/*", "learn/*", "play", "tools/*"]
+default-members = ["play"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.91"
+publish = false
+
+[workspace.dependencies]
+eframe = { version = "0.33", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
+egui_kittest = { version = "0.33", features = ["eframe"] }
+kit = { path = "kit" }
+samegame = { path = "games/samegame" }
+samegame-learn = { path = "learn/samegame" }

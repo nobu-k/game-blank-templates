@@ -1,0 +1,151 @@
+//! Pictures of the games without a screen, to check how they look and play.
+//! Nothing opens on the desktop: frames are drawn in memory and saved as PNGs.
+//!
+//!     cargo run -p shots -- home OUT.png
+//!     cargo run -p shots -- play GAME OUT.png [ACTION...]
+//!     cargo run -p shots -- learn GAME OUT.png [ACTION...]     (on the learner's code)
+//!     cargo run -p shots -- solved GAME OUT.png [ACTION...]    (learning mode, every step done)
+//!     cargo run -p shots -- learn-real GAME OUT.png [ACTION...]
+//!         (checks run by the learner's program, as in real learning mode: build it first)
+//!     cargo run -p shots -- learn-watch GAME OUT.png [ACTION...]
+//!         (also rebuilds and restarts when a step file is saved)
+//!
+//! Actions run in order, and OUT.png is taken at the end:
+//!
+//!     hover:X,Y   click:X,Y   rclick:X,Y (right button)
+//!     press:X,Y   release:X,Y (a drag: press, hover along the way, release)
+//!     key:NAME (egui's key names: key:ArrowLeft, key:U, key:8, key:Space;
+//!         with modifiers: key:Ctrl+Z, key:Shift+Tab)
+//!     frames:N    shot:FILE.png (an extra picture along the way)
+//!     wait:SECONDS (real time, for rebuilds)    run:SHELL-COMMAND
+
+use eframe::egui::{self, Event, Key, Modifiers, PointerButton, pos2, vec2};
+use egui_kittest::Harness;
+use kit::learn::LearnApp;
+
+#[derive(Clone, Copy, PartialEq)]
+enum Mode {
+    Learn,
+    Solved,
+    Real,
+    Watch,
+}
+
+fn open<R: Copy + 'static>(ctx: &egui::Context, setup: kit::learn::Setup<R>, mode: Mode) -> Box<dyn eframe::App> {
+    if mode == Mode::Learn || mode == Mode::Solved {
+        return Box::new(LearnApp::measured(ctx, setup));
+    }
+    // The learner's program sits next to this one.
+    let program = std::env::current_exe().unwrap().with_file_name(setup.package);
+    let progress = kit::learn::measure_in_child(&setup, &program);
+    Box::new(LearnApp::new(ctx, setup, progress, mode == Mode::Watch))
+}
+
+fn learning(game: &str, mode: Mode, ctx: &egui::Context) -> Box<dyn eframe::App> {
+    match game {
+        "samegame" => open(ctx, samegame::learning(if mode == Mode::Solved { samegame::SOLUTION } else { samegame_learn::RULES }), mode),
+        other => panic!("no learning mode for {other}: add it to tools/shots/src/main.rs"),
+    }
+}
+
+struct Wrapped(Box<dyn eframe::App>);
+
+impl eframe::App for Wrapped {
+    fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+        self.0.update(ctx, frame);
+    }
+}
+
+fn save(harness: &mut Harness<'_, Wrapped>, path: &str) {
+    harness.run_steps(2);
+    let image = harness.render().expect("couldn't draw the frame");
+    image.save(path).expect("couldn't save the picture");
+    println!("saved {path}");
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let (command, rest) = args.split_first().expect("usage: shots home|play|learn|solved ...");
+    let (game, out, actions) = match command.as_str() {
+        "home" => (String::new(), rest[0].clone(), &rest[1..]),
+        _ => (rest[0].clone(), rest[1].clone(), &rest[2..]),
+    };
+    println!("shots started, process {}", std::process::id());
+    let size = if command.starts_with("learn") || command == "solved" { vec2(1440.0, 860.0) } else { vec2(1040.0, 780.0) };
+    let mut harness = Harness::builder().with_size(size).with_step_dt(1.0 / 60.0).build_eframe(|cc| {
+        let ctx = cc.egui_ctx.clone();
+        match command.as_str() {
+            "home" => Wrapped(Box::new(kit::PlayApp::new(&ctx, classic_games::games(), None))),
+            "play" => Wrapped(Box::new(kit::PlayApp::new(&ctx, classic_games::games(), Some(&game)))),
+            "learn" => Wrapped(learning(&game, Mode::Learn, &ctx)),
+            "solved" => Wrapped(learning(&game, Mode::Solved, &ctx)),
+            "learn-real" => Wrapped(learning(&game, Mode::Real, &ctx)),
+            "learn-watch" => Wrapped(learning(&game, Mode::Watch, &ctx)),
+            other => panic!("unknown command {other}"),
+        }
+    });
+    harness.run_steps(30);
+    for action in actions {
+        let (kind, value) = action.split_once(':').unwrap_or((action, ""));
+        let point = || {
+            let (x, y) = value.split_once(',').expect("X,Y");
+            pos2(x.parse().unwrap(), y.parse().unwrap())
+        };
+        match kind {
+            "hover" => {
+                harness.hover_at(point());
+                harness.run_steps(2);
+            }
+            "click" | "rclick" => {
+                let pos = point();
+                let button = if kind == "click" { PointerButton::Primary } else { PointerButton::Secondary };
+                harness.hover_at(pos);
+                harness.run_steps(1);
+                for pressed in [true, false] {
+                    harness.event(Event::PointerButton { pos, button, pressed, modifiers: Modifiers::NONE });
+                    harness.run_steps(1);
+                }
+            }
+            "press" | "release" => {
+                let pos = point();
+                harness.hover_at(pos);
+                harness.run_steps(1);
+                let pressed = kind == "press";
+                harness.event(Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE });
+                harness.run_steps(2);
+            }
+            "key" => {
+                let mut modifiers = Modifiers::NONE;
+                let mut name = value;
+                while let Some((modifier, rest)) = name.split_once('+').filter(|(_, rest)| !rest.is_empty()) {
+                    match modifier {
+                        "Ctrl" => modifiers.ctrl = true,
+                        "Shift" => modifiers.shift = true,
+                        "Alt" => modifiers.alt = true,
+                        other => panic!("unknown modifier {other}"),
+                    }
+                    name = rest;
+                }
+                modifiers.command = modifiers.ctrl;
+                let key = Key::from_name(name).unwrap_or_else(|| panic!("unknown key {name}"));
+                harness.key_press_modifiers(modifiers, key);
+                harness.run_steps(2);
+            }
+            "frames" => harness.run_steps(value.parse().unwrap()),
+            "wait" => {
+                let until = std::time::Instant::now() + std::time::Duration::from_secs_f32(value.parse().unwrap());
+                while std::time::Instant::now() < until {
+                    harness.run_steps(1);
+                    std::thread::sleep(std::time::Duration::from_millis(50));
+                }
+            }
+            "run" => {
+                let status = std::process::Command::new("sh").arg("-c").arg(value).status().expect("couldn't run sh");
+                println!("ran {value}: {status}");
+            }
+            "shot" => save(&mut harness, value),
+            other => panic!("unknown action {other}"),
+        }
+    }
+    save(&mut harness, &out);
+}
