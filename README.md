@@ -23,6 +23,7 @@ React and Vite, and run in the browser.
 | [15 Puzzle](web/learn/fifteen/README.md) | Slide the numbered tiles back into order, using the one empty space. | 9 |
 | [Snake](web/learn/snake/README.md) | Steer the snake to the apples. Each one makes it longer, and faster. | 9 |
 | [Four in a Row](web/learn/fourinarow/README.md) | Drop discs into the grid and line up four before the computer or a friend does. | 9 |
+| [Dots and Boxes](web/learn/dotsandboxes/README.md) | Take turns joining dots. Close a box to claim it and draw again: most boxes wins. | 11 |
 | [Minesweeper](web/learn/minesweeper/README.md) | Find the hidden mines. Each number tells how many touch its square. | 10 |
 | [SameGame](web/learn/samegame/README.md) | Remove groups of matching tiles. The bigger the group, the more points. | 13 |
 | [Reversi](web/learn/reversi/README.md) | Trap your opponent's discs between yours to flip them. Most discs wins. | 10 |
