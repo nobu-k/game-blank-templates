@@ -1,0 +1,285 @@
+/* Four in a Row's own styles. The shared ones are in src/shared/base.css. */
+
+.fourinarow {
+  /* As wide as fits, without pushing the buttons below the fold. */
+  width: min(
+    100%,
+    42rem,
+    max(19rem, (100svh - var(--shell-bar) - 14rem) * 7 / 6)
+  );
+
+  --space: var(--board-line);
+  --space-hover: #2f475b;
+  --gap: clamp(3px, 1vw, 7px);
+
+  .stat dt {
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
+  }
+
+  .stat .disc {
+    width: 1.05em;
+    height: 1.05em;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    aspect-ratio: 7 / 6;
+    outline: none;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .board.is-waiting {
+    cursor: progress;
+  }
+
+  /* Each column is one target, gaps included, so a click anywhere drops. */
+  .column {
+    display: grid;
+    grid-template-rows: repeat(6, minmax(0, 1fr));
+    gap: var(--gap);
+    padding: 0 calc(var(--gap) / 2);
+    border-radius: 12px;
+    /* New discs come in from above the top row. */
+    overflow: clip;
+    overflow-clip-margin: 2px;
+  }
+
+  .board.is-playable .column:not(.is-full) {
+    cursor: pointer;
+  }
+
+  .space {
+    position: relative;
+    display: grid;
+    place-items: center;
+    border-radius: 22%;
+    background: var(--space);
+    transition: background-color 160ms;
+  }
+
+  .space-red {
+    --fill: var(--red);
+  }
+
+  .space-yellow {
+    --fill: var(--yellow);
+  }
+
+  .disc {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transition: opacity 300ms;
+  }
+
+  .disc-red {
+    --body: var(--red);
+    --ink: var(--red-ink);
+  }
+
+  .disc-yellow {
+    --body: var(--yellow);
+    --ink: var(--yellow-ink);
+  }
+
+  .disc-body {
+    fill: var(--body);
+    stroke: none;
+  }
+
+  .disc-mark {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.75;
+  }
+
+  /* A new disc falls from above the board, faster and faster, and bounces. */
+  .space .disc:not(.ghost) {
+    --drop: calc((var(--row) + 1) * (-100% - var(--gap)));
+    animation: fourinarow-fall calc(180ms + var(--row) * 45ms) backwards;
+  }
+
+  /* A faint disc where the next one would land */
+  .ghost {
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+
+  @media (hover: hover) {
+    .board.is-playable .column:not(.is-full):hover .space {
+      background: var(--space-hover);
+    }
+
+    .board.is-playable .column:hover .ghost {
+      opacity: 0.4;
+    }
+  }
+
+  .board:focus .column.is-focused {
+    outline: clamp(2px, 0.4vw, 3px) solid #fff;
+    outline-offset: -1px;
+  }
+
+  .board.is-playable:focus .column.is-focused .ghost {
+    opacity: 0.4;
+  }
+
+  /* The keys 1 to 7 show where they drop while you use the keyboard. */
+  .column-number {
+    position: absolute;
+    font-size: clamp(0.75rem, 2.6vw, 1.0625rem);
+    font-weight: 700;
+    line-height: 1;
+    color: #a9bccb;
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+
+  .board.is-playable:focus-visible .column-number,
+  .board.is-playable.is-keyboard:focus .column-number {
+    opacity: 1;
+  }
+
+  /* Four in a row light up. */
+  .space.is-lit {
+    background: color-mix(in srgb, var(--fill) 45%, var(--space));
+    animation: fourinarow-light-up 320ms ease-out;
+  }
+
+  .space.is-lit .disc-body {
+    stroke: #fff;
+    stroke-width: 1.5;
+  }
+
+  .board.has-winner .space:not(.is-lit) .disc {
+    opacity: 0.3;
+  }
+
+  /* Give the line a moment before the result covers the middle. */
+  .result {
+    animation-delay: 1000ms;
+  }
+
+  .actions {
+    margin-left: auto;
+  }
+
+  /* Narrow screens: Players and New game share a row. */
+  @media (max-width: 30rem) {
+    .controls {
+      gap: 0.75rem 1rem;
+    }
+
+    .controls > .segmented:first-child {
+      order: 1;
+    }
+
+    .actions {
+      order: 2;
+    }
+  }
+
+  .segmented:disabled span {
+    opacity: 0.45;
+  }
+
+  .segmented:disabled :is(input, label) {
+    cursor: default;
+  }
+
+  .segmented:disabled label:hover span {
+    border-color: var(--control-edge);
+  }
+
+  .segmented:disabled input:checked + span {
+    border-color: var(--accent);
+  }
+
+  /* Phones held sideways: everything else moves beside the board. */
+  @media (orientation: landscape) and (max-height: 30rem) {
+    & {
+      width: 100%;
+      min-height: calc(100svh - var(--shell-bar));
+      padding-block: 0 0.5rem;
+      display: grid;
+      grid-template-columns: auto auto;
+      grid-template-rows: auto auto;
+      place-content: center;
+      gap: 0.75rem 1.5rem;
+    }
+
+    .play-area {
+      grid-area: 1 / 1 / 3 / 2;
+      /* Room for two lines of text under the board */
+      width: min(100vw - 22rem, (100svh - var(--shell-bar) - 5rem) * 7 / 6);
+    }
+
+    .readout {
+      margin-top: 0.375rem;
+    }
+
+    .game-top,
+    .controls,
+    .actions {
+      flex-flow: column;
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+
+    .stats {
+      gap: 1rem;
+    }
+
+    .stat {
+      min-width: 0;
+    }
+
+    .controls {
+      align-self: end;
+    }
+
+    .actions {
+      margin-left: 0;
+    }
+
+    .segmented {
+      justify-content: flex-start;
+    }
+  }
+}
+
+/* Keyframes can't be nested, so their names start with the game's. */
+
+@keyframes fourinarow-fall {
+  from {
+    translate: 0 var(--drop);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+
+  72% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+
+  86% {
+    translate: 0 -8%;
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+
+  to {
+    translate: 0 0;
+  }
+}
+
+@keyframes fourinarow-light-up {
+  from {
+    scale: 0.88;
+    background: var(--space);
+  }
+}
