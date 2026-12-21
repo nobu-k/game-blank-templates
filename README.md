@@ -28,6 +28,7 @@ React and Vite, and run in the browser.
 | [Flood](web/learn/flood/README.md) | Pick colors to flood the board from the top-left corner. Fill it within the moves. | 9 |
 | [Four in a Row](web/learn/fourinarow/README.md) | Drop discs into the grid and line up four before the computer or a friend does. | 9 |
 | [Dots and Boxes](web/learn/dotsandboxes/README.md) | Take turns joining dots. Close a box to claim it and draw again: most boxes wins. | 11 |
+| [Five Dice](web/learn/fivedice/README.md) | Roll five dice up to three times a turn, then score them in one of 13 rows. | 10 |
 | [Minesweeper](web/learn/minesweeper/README.md) | Find the hidden mines. Each number tells how many touch its square. | 10 |
 | [Mancala](web/learn/mancala/README.md) | Sow stones around the board, one pit at a time. Land in your store to go again, and fill it the most. | 11 |
 | [SameGame](web/learn/samegame/README.md) | Remove groups of matching tiles. The bigger the group, the more points. | 13 |

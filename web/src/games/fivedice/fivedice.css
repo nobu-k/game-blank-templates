@@ -1,0 +1,622 @@
+/* Five Dice's own styles. The shared ones are in src/shared/base.css. */
+
+.fivedice {
+  width: min(100%, 46rem);
+
+  --die: #f7f9fa;
+  --pip: #16242f;
+  --paper: light-dark(#fbfcfd, #1f2f3b);
+  --paper-line: light-dark(#dde5ea, #33475a);
+  /* The dice land this long after a roll: the scores they make show up then. */
+  --land: 430ms;
+
+  .game-top {
+    column-gap: 1rem;
+  }
+
+  .stats {
+    gap: 1.25rem;
+  }
+
+  .stat-turn {
+    min-width: 3.75rem;
+  }
+
+  .stat-score {
+    min-width: 2.75rem;
+  }
+
+  .stat-of {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  /* Sizes follow the width of the table. */
+  .board-frame {
+    container-type: inline-size;
+  }
+
+  .table {
+    display: grid;
+    gap: clamp(0.5rem, 2.5cqi, 1rem);
+    padding: clamp(0.375rem, 2cqi, 0.75rem);
+    border-radius: 8px;
+    outline: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* The dice with the Roll button beside them, and what they make */
+  .tray {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'dice roll'
+      'made made';
+    align-items: center;
+    gap: 0.375rem clamp(1rem, 5cqi, 2.5rem);
+    padding: clamp(0.25rem, 1.5cqi, 0.75rem) clamp(0.25rem, 2cqi, 1rem) 0;
+  }
+
+  .dice {
+    grid-area: dice;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(0.5rem, 2.5cqi, 1.25rem);
+  }
+
+  .die {
+    display: grid;
+    justify-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+  }
+
+  .die:disabled {
+    opacity: 1;
+    cursor: default;
+  }
+
+  .die:focus-visible {
+    outline: none;
+  }
+
+  .die-face {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    overflow: visible;
+    filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.4));
+    transition: translate 150ms ease-out;
+  }
+
+  .die-body {
+    fill: var(--die);
+    stroke: transparent;
+    stroke-width: 6;
+    transition:
+      fill 150ms,
+      stroke 150ms;
+  }
+
+  .pip {
+    fill: var(--pip);
+  }
+
+  /* A face that isn't 1 to 6, which only a step in progress can give */
+  .die-odd {
+    font-size: 40px;
+    font-weight: 800;
+    text-anchor: middle;
+    fill: var(--red-ink);
+  }
+
+  /* Before the first roll of a turn the dice are still in the cup. */
+  .die-face.is-waiting {
+    opacity: 0.18;
+    filter: none;
+  }
+
+  .die-face.is-rolled {
+    animation: fivedice-tumble 520ms cubic-bezier(0.25, 0.6, 0.3, 1)
+      calc(var(--i) * 45ms) backwards;
+  }
+
+  .die-face.is-rolled .pip {
+    animation: fivedice-pips 520ms step-end calc(var(--i) * 45ms) backwards;
+  }
+
+  /* Kept dice stand up a little, turn yellow and say so underneath. */
+  .die.is-kept .die-face {
+    translate: 0 -10%;
+  }
+
+  .die.is-kept .die-body {
+    fill: var(--yellow);
+    stroke: #fff;
+  }
+
+  .die:focus-visible .die-face {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+    border-radius: 22%;
+  }
+
+  @media (hover: hover) {
+    .die:not(:disabled) {
+      cursor: pointer;
+    }
+
+    .die:not(:disabled):hover .die-face {
+      translate: 0 -5%;
+    }
+
+    .die:not(:disabled):hover .die-body {
+      stroke: rgb(255 255 255 / 0.6);
+    }
+
+    .die.is-kept:not(:disabled):hover .die-face {
+      translate: 0 -13%;
+    }
+  }
+
+  .die-label {
+    height: 1.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.4);
+  }
+
+  .die.is-kept .die-label {
+    color: var(--yellow);
+  }
+
+  .die-label kbd {
+    padding: 0 0.4em;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    border-radius: 4px;
+    font: inherit;
+  }
+
+  .roll {
+    grid-area: roll;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 3rem;
+    min-width: 8.5rem;
+    padding: 0 1.25rem;
+    font-size: 1.0625rem;
+  }
+
+  .roll:disabled {
+    opacity: 0.35;
+  }
+
+  .rolls-left {
+    display: inline-flex;
+    gap: 0.25rem;
+  }
+
+  .rolls-left span {
+    width: 0.5rem;
+    height: 0.5rem;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .rolls-left .is-left {
+    background: currentColor;
+  }
+
+  kbd {
+    font: inherit;
+  }
+
+  .roll kbd,
+  .keys kbd {
+    padding: 0 0.3em;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    font-size: 0.75em;
+    opacity: 0.6;
+  }
+
+  .made {
+    grid-area: made;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 0.375rem;
+    min-height: 1.75rem;
+    margin: 0;
+  }
+
+  .tag {
+    padding: 0.125rem 0.625rem;
+    border-radius: 99px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: #4a3200;
+    background: var(--yellow);
+    animation: fivedice-appear 180ms ease-out var(--land) backwards;
+  }
+
+  /* The score sheet, a card on the table with a column for each half */
+  .sheet {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 clamp(0.75rem, 4cqi, 2rem);
+    padding: clamp(0.375rem, 2cqi, 0.75rem) clamp(0.5rem, 2.5cqi, 1.125rem);
+    border-radius: 10px;
+    color: var(--text);
+    background: var(--paper);
+  }
+
+  .section h2 {
+    margin: 0;
+    padding: 0 0.5rem 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.375rem;
+    width: 100%;
+    min-height: clamp(1.875rem, 5cqi, 2.125rem);
+    padding: 0 0.5rem;
+    border: 0;
+    border-top: 1px solid var(--paper-line);
+    border-radius: 0;
+    font: inherit;
+    font-size: clamp(0.8125rem, 2.5cqi, 1rem);
+    font-weight: 500;
+    line-height: 1.15;
+    text-align: left;
+    white-space: normal;
+    color: var(--text);
+    background: none;
+  }
+
+  button.row:disabled {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    button.row:not(:disabled):hover {
+      border-color: var(--paper-line);
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+    }
+  }
+
+  button.row:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: -2px;
+    border-radius: 6px;
+  }
+
+  .row.is-pending {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    box-shadow: inset 4px 0 var(--accent);
+  }
+
+  .row-name {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    min-width: 0;
+  }
+
+  .row-score {
+    flex: none;
+    min-width: 2.25em;
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* What a row would score: a dashed box, so it never looks written down */
+  .preview {
+    padding: 0 0.375em;
+    border: 1.5px dashed var(--accent);
+    border-radius: 6px;
+    text-align: center;
+    color: var(--accent);
+    animation: fivedice-appear 180ms ease-out var(--land) backwards;
+  }
+
+  .preview.is-zero {
+    border-color: var(--paper-line);
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .row.is-pending .preview {
+    border-style: solid;
+    color: var(--on-accent);
+    background: var(--accent);
+  }
+
+  /* The row just scored lights up for a moment. */
+  .row.is-last {
+    animation: fivedice-scored 900ms ease-out;
+  }
+
+  .row.is-last .row-score {
+    animation: fivedice-pop 260ms ease-out;
+  }
+
+  .mini {
+    flex: none;
+    width: 1.125em;
+    filter: none;
+  }
+
+  .mini .die-body {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 8;
+  }
+
+  .mini .pip {
+    fill: currentColor;
+  }
+
+  .row-sum,
+  .row-total {
+    border-top: 2px solid var(--paper-line);
+  }
+
+  .bonus-progress {
+    font-size: 0.8125em;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .row-total {
+    font-weight: 800;
+  }
+
+  .row-total .row-score {
+    font-size: 1.125em;
+    font-weight: 800;
+  }
+
+  /* Over the empty tray, so the finished sheet stays in view. */
+  .result {
+    margin-top: clamp(0.5rem, 3cqi, 1.25rem);
+  }
+
+  .keys {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .controls .actions {
+    margin-left: auto;
+  }
+
+  @media (pointer: coarse) {
+    .roll kbd,
+    .die-label kbd {
+      display: none;
+    }
+  }
+
+  /* Narrow tables: the Roll button moves under the dice, beside what they make. */
+  @container (max-width: 32rem) {
+    .tray {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'dice dice'
+        'made roll';
+      gap: 0.25rem 0.5rem;
+    }
+
+    .roll {
+      min-width: 7.5rem;
+      min-height: 2.75rem;
+    }
+
+    .roll kbd {
+      display: none;
+    }
+
+    /* Two lines of these fit beside the Roll button. */
+    .made {
+      gap: 0.25rem;
+    }
+
+    .tag {
+      padding: 0.0625rem 0.4375rem;
+      font-size: 0.6875rem;
+      line-height: 1.3;
+    }
+
+    .row {
+      padding: 0 0.25rem;
+    }
+
+    .section h2 {
+      padding-inline: 0.25rem;
+    }
+  }
+
+  /* The narrowest phones: a tighter sheet, so its names fit on one line. */
+  @container (max-width: 19rem) {
+    .table {
+      padding-inline: 0.25rem;
+    }
+
+    .sheet {
+      column-gap: 0.5rem;
+      padding-inline: 0.375rem;
+    }
+
+    .row {
+      gap: 0.25rem;
+      padding: 0 0.125rem;
+      font-size: 0.75rem;
+    }
+
+    .row-score {
+      min-width: 1.75em;
+    }
+
+    .preview {
+      padding: 0 0.25em;
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .readout {
+      min-height: 3em;
+    }
+  }
+
+  /* Phones held sideways: the dice go beside the sheet. */
+  @media (orientation: landscape) and (max-height: 30rem) {
+    .table {
+      grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+      align-items: center;
+    }
+
+    .tray {
+      grid-template-areas:
+        'dice dice'
+        'made roll';
+      gap: 0.25rem 0.5rem;
+      padding: 0;
+    }
+
+    .roll {
+      min-width: 0;
+      min-height: 2.5rem;
+      padding-inline: 0.875rem;
+    }
+
+    .roll kbd {
+      display: none;
+    }
+
+    .tag {
+      padding: 0.0625rem 0.4375rem;
+      font-size: 0.6875rem;
+      line-height: 1.3;
+    }
+
+    .die-label {
+      height: 1rem;
+      font-size: 0.625rem;
+      line-height: 1rem;
+    }
+
+    .sheet {
+      column-gap: 0.75rem;
+      padding-inline: 0.5rem;
+    }
+
+    .row {
+      gap: 0.25rem;
+      min-height: 1.5rem;
+      padding: 0 0.25rem;
+      font-size: 0.8125rem;
+    }
+
+    .row-score {
+      min-width: 1.75em;
+    }
+
+    .preview {
+      padding: 0 0.25em;
+    }
+
+    .section h2 {
+      padding: 0 0.25rem;
+    }
+  }
+
+  @media (max-width: 22.5rem) {
+    & {
+      padding-inline: 0.625rem;
+    }
+  }
+}
+
+/* Keyframes can't be nested, so their names start with the game's. */
+
+@keyframes fivedice-tumble {
+  0% {
+    opacity: 0;
+    translate: 0 -55%;
+    rotate: calc(var(--spin) * -250deg);
+    scale: 0.7;
+  }
+
+  55% {
+    opacity: 1;
+    translate: 0 5%;
+    rotate: calc(var(--spin) * 14deg);
+    scale: 1.04;
+  }
+
+  78% {
+    translate: 0 -3%;
+    rotate: calc(var(--spin) * -4deg);
+    scale: 1;
+  }
+
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+
+/* The pips show once the die is about to land. */
+@keyframes fivedice-pips {
+  0% {
+    opacity: 0;
+  }
+
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes fivedice-appear {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+@keyframes fivedice-scored {
+  from {
+    background: color-mix(in srgb, var(--yellow) 60%, transparent);
+  }
+}
+
+@keyframes fivedice-pop {
+  from {
+    scale: 1.5;
+  }
+}
