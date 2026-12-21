@@ -19,6 +19,7 @@ React and Vite, and run in the browser.
 | [Tic-Tac-Toe](web/learn/tictactoe/README.md) | Get three in a row before the computer or a friend does. | 8 |
 | [15 Puzzle](web/learn/fifteen/README.md) | Slide the numbered tiles back into order, using the one empty space. | 9 |
 | [Snake](web/learn/snake/README.md) | Steer the snake to the apples. Each one makes it longer, and faster. | 9 |
+| [Minesweeper](web/learn/minesweeper/README.md) | Find the hidden mines. Each number tells how many touch its square. | 10 |
 | [SameGame](web/learn/samegame/README.md) | Remove groups of matching tiles. The bigger the group, the more points. | 13 |
 
 ## How the exercises work
