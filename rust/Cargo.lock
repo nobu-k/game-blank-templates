@@ -586,6 +586,7 @@ dependencies = [
  "kit",
  "lightsout",
  "samegame",
+ "tictactoe",
 ]
 
 [[package]]
@@ -2722,6 +2723,8 @@ dependencies = [
  "lightsout-learn",
  "samegame",
  "samegame-learn",
+ "tictactoe",
+ "tictactoe-learn",
 ]
 
 [[package]]
@@ -2953,6 +2956,22 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "tictactoe"
+version = "0.1.0"
+dependencies = [
+ "egui_kittest",
+ "kit",
+]
+
+[[package]]
+name = "tictactoe-learn"
+version = "0.1.0"
+dependencies = [
+ "kit",
+ "tictactoe",
 ]
 
 [[package]]
