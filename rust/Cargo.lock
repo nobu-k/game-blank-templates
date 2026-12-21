@@ -580,6 +580,7 @@ dependencies = [
 name = "classic-games"
 version = "0.1.0"
 dependencies = [
+ "codebreaker",
  "eframe",
  "egui_kittest",
  "fifteen",
@@ -599,6 +600,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9b76efc7832e7f5d7c01ab24ca5cd8041a47dd58e2f6054bfb53a815a2b4bf6f"
 dependencies = [
  "error-code",
+]
+
+[[package]]
+name = "codebreaker"
+version = "0.1.0"
+dependencies = [
+ "egui_kittest",
+ "kit",
+]
+
+[[package]]
+name = "codebreaker-learn"
+version = "0.1.0"
+dependencies = [
+ "codebreaker",
+ "kit",
 ]
 
 [[package]]
@@ -2749,6 +2766,8 @@ name = "shots"
 version = "0.1.0"
 dependencies = [
  "classic-games",
+ "codebreaker",
+ "codebreaker-learn",
  "eframe",
  "egui_kittest",
  "fifteen",

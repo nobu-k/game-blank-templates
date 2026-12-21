@@ -9,6 +9,7 @@ publish.workspace = true
 [dependencies]
 kit.workspace = true
 samegame.workspace = true
+codebreaker.workspace = true
 memory.workspace = true
 minesweeper.workspace = true
 snake.workspace = true

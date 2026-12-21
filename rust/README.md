@@ -46,6 +46,7 @@ No window? `cargo run -p samegame-learn -- --check` shows the same in the termin
 | Lights Out | `cargo run -p lightsout-learn` | 8 |
 | Tic-Tac-Toe | `cargo run -p tictactoe-learn` | 8 |
 | Memory | `cargo run -p memory-learn` | 10 |
+| Code Breaker | `cargo run -p codebreaker-learn` | 10 |
 | 15 Puzzle | `cargo run -p fifteen-learn` | 9 |
 | Snake | `cargo run -p snake-learn` | 9 |
 | Minesweeper | `cargo run -p minesweeper-learn` | 10 |
