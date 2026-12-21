@@ -26,6 +26,7 @@ React and Vite, and run in the browser.
 | [Minesweeper](web/learn/minesweeper/README.md) | Find the hidden mines. Each number tells how many touch its square. | 10 |
 | [SameGame](web/learn/samegame/README.md) | Remove groups of matching tiles. The bigger the group, the more points. | 13 |
 | [Bricks](web/learn/bricks/README.md) | Bounce the ball off your paddle and break every brick in the wall. | 11 |
+| [Sudoku](web/learn/sudoku/README.md) | Fill the grid so that every row, column and box holds the digits 1 to 9 once. | 11 |
 
 ## How the exercises work
 
