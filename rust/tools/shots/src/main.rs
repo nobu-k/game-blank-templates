@@ -58,6 +58,7 @@ fn learning(game: &str, mode: Mode, ctx: &egui::Context) -> Box<dyn eframe::App>
         "blocks" => open(ctx, blocks::learning(if mode == Mode::Solved { blocks::SOLUTION } else { blocks_learn::RULES }), mode),
         "reversi" => open(ctx, reversi::learning(if mode == Mode::Solved { reversi::SOLUTION } else { reversi_learn::RULES }), mode),
         "dotsandboxes" => open(ctx, dotsandboxes::learning(if mode == Mode::Solved { dotsandboxes::SOLUTION } else { dotsandboxes_learn::RULES }), mode),
+        "doubles" => open(ctx, doubles::learning(if mode == Mode::Solved { doubles::SOLUTION } else { doubles_learn::RULES }), mode),
         other => panic!("no learning mode for {other}: add it to tools/shots/src/main.rs"),
     }
 }

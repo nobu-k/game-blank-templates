@@ -616,6 +616,7 @@ dependencies = [
  "bricks",
  "codebreaker",
  "dotsandboxes",
+ "doubles",
  "echo",
  "eframe",
  "egui_kittest",
@@ -863,6 +864,22 @@ name = "dotsandboxes-learn"
 version = "0.1.0"
 dependencies = [
  "dotsandboxes",
+ "kit",
+]
+
+[[package]]
+name = "doubles"
+version = "0.1.0"
+dependencies = [
+ "egui_kittest",
+ "kit",
+]
+
+[[package]]
+name = "doubles-learn"
+version = "0.1.0"
+dependencies = [
+ "doubles",
  "kit",
 ]
 
@@ -2877,6 +2894,8 @@ dependencies = [
  "codebreaker-learn",
  "dotsandboxes",
  "dotsandboxes-learn",
+ "doubles",
+ "doubles-learn",
  "echo",
  "echo-learn",
  "eframe",
