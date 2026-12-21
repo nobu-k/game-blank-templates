@@ -583,6 +583,7 @@ dependencies = [
  "eframe",
  "egui_kittest",
  "kit",
+ "lightsout",
  "samegame",
 ]
 
@@ -1718,6 +1719,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "lightsout"
+version = "0.1.0"
+dependencies = [
+ "egui_kittest",
+ "kit",
+]
+
+[[package]]
+name = "lightsout-learn"
+version = "0.1.0"
+dependencies = [
+ "kit",
+ "lightsout",
+]
+
+[[package]]
 name = "linux-raw-sys"
 version = "0.4.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2682,6 +2699,8 @@ dependencies = [
  "eframe",
  "egui_kittest",
  "kit",
+ "lightsout",
+ "lightsout-learn",
  "samegame",
  "samegame-learn",
 ]

@@ -1,0 +1,11 @@
+[package]
+name = "lightsout-learn"
+description = "Build Lights Out yourself, one function at a time."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+kit.workspace = true
+lightsout.workspace = true

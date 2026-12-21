@@ -44,6 +44,7 @@ fn open<R: Copy + 'static>(ctx: &egui::Context, setup: kit::learn::Setup<R>, mod
 fn learning(game: &str, mode: Mode, ctx: &egui::Context) -> Box<dyn eframe::App> {
     match game {
         "samegame" => open(ctx, samegame::learning(if mode == Mode::Solved { samegame::SOLUTION } else { samegame_learn::RULES }), mode),
+        "lightsout" => open(ctx, lightsout::learning(if mode == Mode::Solved { lightsout::SOLUTION } else { lightsout_learn::RULES }), mode),
         other => panic!("no learning mode for {other}: add it to tools/shots/src/main.rs"),
     }
 }

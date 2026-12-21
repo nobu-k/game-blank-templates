@@ -23,7 +23,7 @@ which games have a Rust version so far.
 
 | Game | What you do | Steps | Web | Python | Rust |
 | --- | --- | ---: | :-: | :-: | :-: |
-| [Lights Out](web/learn/lightsout/README.md) | Pressing a light switches it and its neighbors. Switch them all off. | 8 | ✓ | ✓ | – |
+| [Lights Out](web/learn/lightsout/README.md) | Pressing a light switches it and its neighbors. Switch them all off. | 8 | ✓ | ✓ | ✓ |
 | [Echo](web/learn/echo/README.md) | Watch the pads light up, then play them back. Each round adds one more. | 7 | ✓ | ✓ | – |
 | [Tic-Tac-Toe](web/learn/tictactoe/README.md) | Get three in a row before the computer or a friend does. | 8 | ✓ | ✓ | – |
 | [Word Guess](web/learn/wordguess/README.md) | Find the hidden word one letter at a time, before all the balloons pop. | 9 | ✓ | ✓ | – |

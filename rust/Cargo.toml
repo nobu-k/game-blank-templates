@@ -15,3 +15,5 @@ egui_kittest = { version = "0.33", features = ["eframe"] }
 kit = { path = "kit" }
 samegame = { path = "games/samegame" }
 samegame-learn = { path = "learn/samegame" }
+lightsout = { path = "games/lightsout" }
+lightsout-learn = { path = "learn/lightsout" }

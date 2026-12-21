@@ -43,6 +43,7 @@ No window? `cargo run -p samegame-learn -- --check` shows the same in the termin
 
 | Game | Learn with | Steps |
 | --- | --- | ---: |
+| Lights Out | `cargo run -p lightsout-learn` | 8 |
 | SameGame | `cargo run -p samegame-learn` | 13 |
 
 ## Test
