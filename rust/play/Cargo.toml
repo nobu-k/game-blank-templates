@@ -9,6 +9,7 @@ publish.workspace = true
 [dependencies]
 kit.workspace = true
 samegame.workspace = true
+reversi.workspace = true
 blocks.workspace = true
 sudoku.workspace = true
 fourinarow.workspace = true
