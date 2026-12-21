@@ -9,6 +9,7 @@ publish.workspace = true
 [dependencies]
 kit.workspace = true
 samegame.workspace = true
+sudoku.workspace = true
 fourinarow.workspace = true
 echo.workspace = true
 bricks.workspace = true

@@ -54,6 +54,7 @@ No window? `cargo run -p samegame-learn -- --check` shows the same in the termin
 | Minesweeper | `cargo run -p minesweeper-learn` | 10 |
 | SameGame | `cargo run -p samegame-learn` | 13 |
 | Bricks | `cargo run -p bricks-learn` | 11 |
+| Sudoku | `cargo run -p sudoku-learn` | 11 |
 
 ## Test
 
