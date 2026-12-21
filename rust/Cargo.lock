@@ -621,6 +621,7 @@ dependencies = [
  "eframe",
  "egui_kittest",
  "fifteen",
+ "flood",
  "fourinarow",
  "kit",
  "lightsout",
@@ -1215,6 +1216,22 @@ dependencies = [
  "crc32fast",
  "miniz_oxide 0.9.1",
  "zlib-rs",
+]
+
+[[package]]
+name = "flood"
+version = "0.1.0"
+dependencies = [
+ "egui_kittest",
+ "kit",
+]
+
+[[package]]
+name = "flood-learn"
+version = "0.1.0"
+dependencies = [
+ "flood",
+ "kit",
 ]
 
 [[package]]
@@ -2920,6 +2937,8 @@ dependencies = [
  "egui_kittest",
  "fifteen",
  "fifteen-learn",
+ "flood",
+ "flood-learn",
  "fourinarow",
  "fourinarow-learn",
  "kit",
