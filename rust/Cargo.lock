@@ -585,6 +585,7 @@ dependencies = [
  "fifteen",
  "kit",
  "lightsout",
+ "minesweeper",
  "samegame",
  "snake",
  "tictactoe",
@@ -1841,6 +1842,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "minesweeper"
+version = "0.1.0"
+dependencies = [
+ "egui_kittest",
+ "kit",
+]
+
+[[package]]
+name = "minesweeper-learn"
+version = "0.1.0"
+dependencies = [
+ "kit",
+ "minesweeper",
+]
+
+[[package]]
 name = "miniz_oxide"
 version = "0.8.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2722,6 +2739,8 @@ dependencies = [
  "kit",
  "lightsout",
  "lightsout-learn",
+ "minesweeper",
+ "minesweeper-learn",
  "samegame",
  "samegame-learn",
  "snake",
