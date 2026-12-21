@@ -1,51 +1,51 @@
-# SameGame
+# Classic games, step by step
 
-The classic tile-clearing puzzle, built with React, TypeScript and Vite.
+Small classic games for learning to program. Each game comes twice: finished,
+to play, and as a set of exercises in which you write its rules yourself, one
+small function at a time, in a set order. The game runs from the very start,
+and every function you finish makes it do something new. In SameGame, for
+example, the all-red board gets its colors, then the tile under the mouse
+lights up, then clicked tiles fall, then whole groups light up and vanish,
+and so on until you have the whole game.
 
-## Run it
+The games are in [`web/`](web/README.md). They are made with TypeScript,
+React and Vite, and run in the browser.
+
+## The games
+
+| Game | What you do | Steps |
+| --- | --- | ---: |
+| [SameGame](web/learn/samegame/README.md) | Remove groups of matching tiles. The bigger the group, the more points. | 13 |
+
+## How the exercises work
+
+- Each step is one file, numbered in order. A comment at the top explains the
+  task, and below it is one function to fill in, under a `TODO` line.
+- The function starts out too simple, not empty, so the game always runs.
+  It just doesn't work properly yet.
+- A panel beside the game shows the current step and the file to open, and
+  checks your function: it calls it, and shows what it should return next to
+  what yours returned.
+- Save, and the game picks up your code by itself: the page reloads.
+  When every check passes, the panel tells you what to try in the game, and
+  moves on to the next step.
+- Stuck? Each step has a hint, and the finished functions are in each game's
+  `game` file, under the same names.
+- Mistakes are part of it: a crash, a function that never returns or a typo
+  shows a message that points at your file, and the game starts again as
+  soon as you fix it.
+
+## Start
+
+Web (needs Node.js 20 or newer):
 
 ```sh
+cd web
 npm install
-npm run dev
+npm run learn        # the exercises; npm run dev for the finished games
 ```
 
-| Command         | What it does                        |
-| --------------- | ----------------------------------- |
-| `npm run dev`   | Start the dev server                |
-| `npm run learn` | Start the exercises (see below)     |
-| `npm run build` | Type-check and build into `dist/`   |
-| `npm test`      | Run the unit tests                  |
-| `npm run lint`  | Lint with oxlint                    |
+## Adding a game
 
-## Build it yourself
-
-`learn/` turns this game into 13 small programming exercises. You write one
-function at a time, and the game comes to life step by step. Start with
-[`learn/README.md`](learn/README.md).
-
-## Rules
-
-- Remove any group of two or more tiles of the same color that touch along an edge.
-- Tiles above a gap fall down, and empty columns close up to the left.
-- A group of *n* tiles scores (n − 2)², so one big group beats several small ones.
-- Clearing the whole board adds 1,000 points.
-- The game ends when no group is left. The best score is kept per number of colors.
-
-## Controls
-
-| Input    | Select         | Remove           |
-| -------- | -------------- | ---------------- |
-| Mouse    | Hover          | Click            |
-| Touch    | Tap            | Tap again        |
-| Keyboard | Arrow keys     | Enter or Space   |
-
-Ctrl+Z (or ⌘Z) undoes a move while the board has focus.
-
-## Code
-
-- `src/types.ts`: the shape of the data, and the board size, which `.tile` and `.board` in `src/index.css` repeat
-- `src/game.ts`: the rules, as small pure functions. They are also the solutions to the exercises.
-- `src/gameState.ts`: combines them into a game with a score, undo, restart and best scores
-- `src/Board.tsx`: drawing, animation and input
-- `src/App.tsx`: the page around the board
-- `learn/`: the exercises
+`web/ADDING_A_GAME.md` has the conventions: how to split a game into steps,
+how to write the checks, and how the game must look and play.

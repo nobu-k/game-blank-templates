@@ -1,0 +1,418 @@
+/* Shared by every game: colors, type, buttons and the pieces of a game page. */
+
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#e6edf1, #0d161d);
+  --text: light-dark(#16242f, #e3ebf0);
+  --muted: light-dark(#526574, #8fa3b2);
+  --control: light-dark(#ffffff, #1b2a36);
+  --control-edge: light-dark(#bccad4, #34495a);
+  --board: #16242f;
+  --board-edge: light-dark(#16242f, #2a3d4c);
+  --board-line: #24384a;
+  --accent: light-dark(#1d62c9, #6aa9ff);
+  --on-accent: light-dark(#ffffff, #0d161d);
+
+  /* Piece colors, each with a darker ink for symbols drawn on it. */
+  --red: #ee5a52;
+  --red-ink: #a3231f;
+  --yellow: #f4c13d;
+  --yellow-ink: #a87400;
+  --blue: #3f8ef0;
+  --blue-ink: #114a96;
+  --green: #3dae74;
+  --green-ink: #0f5a36;
+  --purple: #b184ee;
+  --purple-ink: #5f2fa6;
+  --white: #f2f5f7;
+
+  --shell-bar: 2.75rem;
+
+  font-family:
+    ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', system-ui,
+    sans-serif;
+  color: var(--text);
+  background: var(--page);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+code {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+/* The bar with the way back to the home page */
+
+.shell-bar {
+  height: var(--shell-bar);
+  display: flex;
+  align-items: center;
+  padding-inline: 1rem;
+}
+
+.shell-bar a {
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.shell-bar a:hover {
+  color: var(--accent);
+}
+
+/* Home page */
+
+.home {
+  max-width: 68rem;
+  margin-inline: auto;
+  padding: 2.5rem 1rem 3rem;
+}
+
+.home-top h1 {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.home-top p {
+  max-width: 40rem;
+  margin: 0.75rem 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.game-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-card {
+  height: 100%;
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 1rem;
+  border: 1px solid var(--control-edge);
+  border-radius: 16px;
+  color: inherit;
+  text-decoration: none;
+  background: var(--control);
+  transition:
+    border-color 120ms,
+    translate 120ms;
+}
+
+.game-card:hover {
+  border-color: var(--accent);
+  translate: 0 -2px;
+}
+
+.game-card:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.game-icon {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 12px;
+  background: var(--board);
+}
+
+.game-card-text {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.game-card-title {
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+
+.game-card-blurb {
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* A game page: title and numbers on top, the game, then its buttons */
+
+.game {
+  width: min(100%, 60rem);
+  min-height: calc(100svh - var(--shell-bar));
+  margin-inline: auto;
+  padding: 0 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.875rem;
+}
+
+.game-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+}
+
+.game-top h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.stats {
+  display: flex;
+  gap: 1.5rem;
+  margin: 0;
+}
+
+.stat {
+  min-width: 3rem;
+}
+
+.stat dt {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.stat dd {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The dark frame around a board, which also holds the result panel */
+.board-frame {
+  position: relative;
+  padding: clamp(4px, 1vw, 10px);
+  border: 1px solid var(--board-edge);
+  border-radius: 14px;
+  background: var(--board);
+}
+
+.board-frame:has(> :focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* One line under the board about what is going on */
+.readout {
+  min-height: 1.5em;
+  margin: 0.625rem 0 0;
+  line-height: 1.5;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The panel over the board when a game ends */
+.result {
+  /* Above tiles that set their own z-index. */
+  z-index: 10;
+  position: absolute;
+  inset: 0;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  height: max-content;
+  margin: auto;
+  padding: 1.25rem 2rem 1.5rem;
+  border-radius: 14px;
+  text-align: center;
+  color: var(--text);
+  background: var(--control);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.4);
+  /* Waits for the last move to settle, and so a quick extra click on the
+     board can't land on the button. */
+  animation: result-in 200ms ease-out var(--result-delay, 500ms) backwards;
+}
+
+@keyframes result-in {
+  from {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+.result h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.result p {
+  margin: 0.125rem 0 0;
+  color: var(--muted);
+}
+
+.result .result-score {
+  margin: 0.375rem 0 0.75rem;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.record {
+  margin-left: 0.5rem;
+  white-space: nowrap;
+  padding: 0.2em 0.6em;
+  border-radius: 99px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  vertical-align: middle;
+  color: #4a3200;
+  background: var(--yellow);
+}
+
+/* Buttons and choices under the board */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+button,
+.segmented label > span {
+  min-height: 2.5rem;
+  border: 1px solid var(--control-edge);
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--control);
+  cursor: pointer;
+}
+
+button {
+  padding: 0 1rem;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  button:hover:not(:disabled),
+  .segmented:not(:disabled) label:hover > span {
+    border-color: var(--accent);
+  }
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button.primary {
+  border-color: var(--accent);
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+button:focus-visible,
+.segmented input:focus-visible + span {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* A row of radio buttons that look like buttons: <fieldset class="segmented"> */
+.segmented {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.segmented legend {
+  float: left;
+  margin-right: 0.375rem;
+  padding: 0;
+  color: var(--muted);
+}
+
+.segmented label {
+  position: relative;
+}
+
+.segmented input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Only the label's own span: a span inside it is the game's to style. */
+.segmented label > span {
+  display: grid;
+  place-items: center;
+  min-width: 2.5rem;
+  padding: 0 0.75rem;
+}
+
+.segmented input:checked + span {
+  border-color: var(--accent);
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.segmented:disabled label > span {
+  opacity: 0.45;
+}
+
+.segmented:disabled input {
+  cursor: default;
+}
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    /* A looping animation would otherwise flicker every millisecond. */
+    animation-iteration-count: 1 !important;
+  }
+}
