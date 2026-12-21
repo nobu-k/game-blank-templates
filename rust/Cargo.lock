@@ -609,11 +609,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "checkers"
+version = "0.1.0"
+dependencies = [
+ "egui_kittest",
+ "kit",
+]
+
+[[package]]
+name = "checkers-learn"
+version = "0.1.0"
+dependencies = [
+ "checkers",
+ "kit",
+]
+
+[[package]]
 name = "classic-games"
 version = "0.1.0"
 dependencies = [
  "blocks",
  "bricks",
+ "checkers",
  "codebreaker",
  "dotsandboxes",
  "doubles",
@@ -3011,6 +3028,8 @@ dependencies = [
  "blocks-learn",
  "bricks",
  "bricks-learn",
+ "checkers",
+ "checkers-learn",
  "classic-games",
  "codebreaker",
  "codebreaker-learn",

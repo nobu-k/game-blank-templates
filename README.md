@@ -8,7 +8,7 @@ example, the all-red board gets its colors, then the tile under the mouse
 lights up, then clicked tiles fall, then whole groups light up and vanish,
 and so on until you have the whole game.
 
-The games come in three languages:
+Every game exists in three languages:
 
 | Folder | Language | Made with | Runs |
 | --- | --- | --- | --- |
@@ -16,8 +16,7 @@ The games come in three languages:
 | [`python/`](python/README.md) | Python | pygame-ce | as a desktop program |
 | [`rust/`](rust/README.md) | Rust | egui | as a desktop program |
 
-The desktop versions run on Windows, macOS and Linux. The table below shows
-which games have a Rust version so far.
+The desktop versions run on Windows, macOS and Linux.
 
 ## The games
 
@@ -45,7 +44,7 @@ which games have a Rust version so far.
 | [Doubles](web/learn/doubles/README.md) | Slide the tiles so that equal numbers meet and double. Can you make 1024? | 10 | ✓ | ✓ | ✓ |
 | [Twenty-One](web/learn/twentyone/README.md) | Draw cards to get closer to 21 than the dealer without going over, and win chips. | 10 | ✓ | ✓ | ✓ |
 | [Reversi](web/learn/reversi/README.md) | Trap your opponent's discs between yours to flip them. Most discs wins. | 10 | ✓ | ✓ | ✓ |
-| [Checkers](web/learn/checkers/README.md) | Move diagonally and jump over your opponent's pieces to take them. Reach the far side to crown a king. | 11 | ✓ | ✓ | – |
+| [Checkers](web/learn/checkers/README.md) | Move diagonally and jump over your opponent's pieces to take them. Reach the far side to crown a king. | 11 | ✓ | ✓ | ✓ |
 | [Bricks](web/learn/bricks/README.md) | Bounce the ball off your paddle and break every brick in the wall. | 11 | ✓ | ✓ | ✓ |
 | [Falling Blocks](web/learn/blocks/README.md) | Turn and move the falling pieces to fill whole rows before the pile reaches the top. | 12 | ✓ | ✓ | ✓ |
 | [Sudoku](web/learn/sudoku/README.md) | Fill the grid so that every row, column and box holds the digits 1 to 9 once. | 11 | ✓ | ✓ | ✓ |
