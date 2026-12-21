@@ -635,6 +635,7 @@ dependencies = [
  "snake",
  "sudoku",
  "tictactoe",
+ "twentyone",
  "wordguess",
 ]
 
@@ -2998,6 +2999,8 @@ dependencies = [
  "sudoku-learn",
  "tictactoe",
  "tictactoe-learn",
+ "twentyone",
+ "twentyone-learn",
  "wordguess",
  "wordguess-learn",
 ]
@@ -3378,6 +3381,22 @@ name = "ttf-parser"
 version = "0.25.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d2df906b07856748fa3f6e0ad0cbaa047052d4a7dd609e231c4f72cee8c36f31"
+
+[[package]]
+name = "twentyone"
+version = "0.1.0"
+dependencies = [
+ "egui_kittest",
+ "kit",
+]
+
+[[package]]
+name = "twentyone-learn"
+version = "0.1.0"
+dependencies = [
+ "kit",
+ "twentyone",
+]
 
 [[package]]
 name = "type-map"

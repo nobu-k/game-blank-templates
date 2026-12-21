@@ -60,6 +60,7 @@ No window? `cargo run -p samegame-learn -- --check` shows the same in the termin
 | SameGame | `cargo run -p samegame-learn` | 13 |
 | Sea Battle | `cargo run -p seabattle-learn` | 11 |
 | Doubles | `cargo run -p doubles-learn` | 10 |
+| Twenty-One | `cargo run -p twentyone-learn` | 10 |
 | Reversi | `cargo run -p reversi-learn` | 10 |
 | Bricks | `cargo run -p bricks-learn` | 11 |
 | Falling Blocks | `cargo run -p blocks-learn` | 12 |

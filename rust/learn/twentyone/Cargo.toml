@@ -1,0 +1,11 @@
+[package]
+name = "twentyone-learn"
+description = "Build Twenty-One yourself, one function at a time."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+kit.workspace = true
+twentyone.workspace = true
