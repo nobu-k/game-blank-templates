@@ -1,0 +1,31 @@
+"""
+Step 7: push off the wall
+
+Turn a piece that stands right next to a wall, and it often pokes out of
+the well, so it can't turn. Players expect it to turn anyway, and slide
+over a little to make room. That's called a wall kick.
+
+`piece` has just been turned. If it fits where it is, return it. If not,
+try it 1 column to the left, then 1 to the right, then 2 to the left, then
+2 to the right, and return the first of these that fits. If none does,
+return None: then the piece doesn't turn.
+
+One way: go through the list [0, -1, 1, -2, 2] with a for loop. Move the
+piece that many columns with move_piece, and return the moved piece if it
+fits. After the loop, return None.
+
+Right now this only tries the piece where it is, so it doesn't turn next to
+a wall.
+"""
+
+from games.blocks.model import Piece, Well
+from learn.blocks.step01_move_piece import move_piece
+from learn.blocks.step02_cells_of import cells_of
+from learn.blocks.step03_fits import fits
+
+
+def wall_kick(well: Well, piece: Piece) -> Piece | None:
+    # TODO: also try 1 and 2 columns to each side.
+    if fits(well, cells_of(piece)):
+        return piece
+    return None
