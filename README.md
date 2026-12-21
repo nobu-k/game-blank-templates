@@ -23,7 +23,7 @@ which games have one so far.
 | Game | What you do | Steps | Web | Python |
 | --- | --- | ---: | :-: | :-: |
 | [Lights Out](web/learn/lightsout/README.md) | Pressing a light switches it and its neighbors. Switch them all off. | 8 | ✓ | ✓ |
-| [Echo](web/learn/echo/README.md) | Watch the pads light up, then play them back. Each round adds one more. | 7 | ✓ | – |
+| [Echo](web/learn/echo/README.md) | Watch the pads light up, then play them back. Each round adds one more. | 7 | ✓ | ✓ |
 | [Tic-Tac-Toe](web/learn/tictactoe/README.md) | Get three in a row before the computer or a friend does. | 8 | ✓ | ✓ |
 | [Word Guess](web/learn/wordguess/README.md) | Find the hidden word one letter at a time, before all the balloons pop. | 9 | ✓ | – |
 | [Memory](web/learn/memory/README.md) | Turn over two cards at a time and find all the pairs in as few turns as you can. | 10 | ✓ | ✓ |
