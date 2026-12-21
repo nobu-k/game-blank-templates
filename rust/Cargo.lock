@@ -598,6 +598,7 @@ version = "0.1.0"
 dependencies = [
  "bricks",
  "codebreaker",
+ "echo",
  "eframe",
  "egui_kittest",
  "fifteen",
@@ -839,6 +840,22 @@ name = "dpi"
 version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
+
+[[package]]
+name = "echo"
+version = "0.1.0"
+dependencies = [
+ "egui_kittest",
+ "kit",
+]
+
+[[package]]
+name = "echo-learn"
+version = "0.1.0"
+dependencies = [
+ "echo",
+ "kit",
+]
 
 [[package]]
 name = "ecolor"
@@ -2787,6 +2804,8 @@ dependencies = [
  "classic-games",
  "codebreaker",
  "codebreaker-learn",
+ "echo",
+ "echo-learn",
  "eframe",
  "egui_kittest",
  "fifteen",
