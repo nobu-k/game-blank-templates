@@ -13,6 +13,8 @@ egui_kittest = { workspace = true, features = ["wgpu", "snapshot"] }
 classic-games = { path = "../../play" }
 samegame.workspace = true
 samegame-learn.workspace = true
+nonogram.workspace = true
+nonogram-learn.workspace = true
 twentyone.workspace = true
 twentyone-learn.workspace = true
 mancala.workspace = true

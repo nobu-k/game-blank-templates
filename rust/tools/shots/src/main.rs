@@ -65,6 +65,7 @@ fn learning(game: &str, mode: Mode, ctx: &egui::Context) -> Box<dyn eframe::App>
         "seabattle" => open(ctx, seabattle::learning(if mode == Mode::Solved { seabattle::SOLUTION } else { seabattle_learn::RULES }), mode),
         "mancala" => open(ctx, mancala::learning(if mode == Mode::Solved { mancala::SOLUTION } else { mancala_learn::RULES }), mode),
         "twentyone" => open(ctx, twentyone::learning(if mode == Mode::Solved { twentyone::SOLUTION } else { twentyone_learn::RULES }), mode),
+        "nonogram" => open(ctx, nonogram::learning(if mode == Mode::Solved { nonogram::SOLUTION } else { nonogram_learn::RULES }), mode),
         other => panic!("no learning mode for {other}: add it to tools/shots/src/main.rs"),
     }
 }

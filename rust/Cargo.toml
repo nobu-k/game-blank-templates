@@ -15,6 +15,8 @@ egui_kittest = { version = "0.33", features = ["eframe"] }
 kit = { path = "kit" }
 samegame = { path = "games/samegame" }
 samegame-learn = { path = "learn/samegame" }
+nonogram = { path = "games/nonogram" }
+nonogram-learn = { path = "learn/nonogram" }
 twentyone = { path = "games/twentyone" }
 twentyone-learn = { path = "learn/twentyone" }
 mancala = { path = "games/mancala" }

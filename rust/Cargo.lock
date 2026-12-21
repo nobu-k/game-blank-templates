@@ -628,6 +628,7 @@ dependencies = [
  "mancala",
  "memory",
  "minesweeper",
+ "nonogram",
  "pegsolitaire",
  "reversi",
  "samegame",
@@ -2126,6 +2127,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2bf50223579dc7cdcfb3bfcacf7069ff68243f8c363f62ffa99cf000a6b9c451"
 
 [[package]]
+name = "nonogram"
+version = "0.1.0"
+dependencies = [
+ "egui_kittest",
+ "kit",
+]
+
+[[package]]
+name = "nonogram-learn"
+version = "0.1.0"
+dependencies = [
+ "kit",
+ "nonogram",
+]
+
+[[package]]
 name = "num-traits"
 version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2985,6 +3002,8 @@ dependencies = [
  "memory-learn",
  "minesweeper",
  "minesweeper-learn",
+ "nonogram",
+ "nonogram-learn",
  "pegsolitaire",
  "pegsolitaire-learn",
  "reversi",

@@ -65,6 +65,7 @@ No window? `cargo run -p samegame-learn -- --check` shows the same in the termin
 | Bricks | `cargo run -p bricks-learn` | 11 |
 | Falling Blocks | `cargo run -p blocks-learn` | 12 |
 | Sudoku | `cargo run -p sudoku-learn` | 11 |
+| Nonogram | `cargo run -p nonogram-learn` | 9 |
 
 ## Test
 
