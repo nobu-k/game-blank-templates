@@ -615,6 +615,7 @@ dependencies = [
  "blocks",
  "bricks",
  "codebreaker",
+ "dotsandboxes",
  "echo",
  "eframe",
  "egui_kittest",
@@ -847,6 +848,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d4b8a88685455ed29a21542a33abd9cb6510b6b129abadabdcef0f4c55bc8f61"
 dependencies = [
  "litrs",
+]
+
+[[package]]
+name = "dotsandboxes"
+version = "0.1.0"
+dependencies = [
+ "egui_kittest",
+ "kit",
+]
+
+[[package]]
+name = "dotsandboxes-learn"
+version = "0.1.0"
+dependencies = [
+ "dotsandboxes",
+ "kit",
 ]
 
 [[package]]
@@ -2858,6 +2875,8 @@ dependencies = [
  "classic-games",
  "codebreaker",
  "codebreaker-learn",
+ "dotsandboxes",
+ "dotsandboxes-learn",
  "echo",
  "echo-learn",
  "eframe",
