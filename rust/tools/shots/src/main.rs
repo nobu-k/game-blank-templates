@@ -68,6 +68,7 @@ fn learning(game: &str, mode: Mode, ctx: &egui::Context) -> Box<dyn eframe::App>
         "nonogram" => open(ctx, nonogram::learning(if mode == Mode::Solved { nonogram::SOLUTION } else { nonogram_learn::RULES }), mode),
         "towers" => open(ctx, towers::learning(if mode == Mode::Solved { towers::SOLUTION } else { towers_learn::RULES }), mode),
         "fivedice" => open(ctx, fivedice::learning(if mode == Mode::Solved { fivedice::SOLUTION } else { fivedice_learn::RULES }), mode),
+        "maze" => open(ctx, maze::learning(if mode == Mode::Solved { maze::SOLUTION } else { maze_learn::RULES }), mode),
         other => panic!("no learning mode for {other}: add it to tools/shots/src/main.rs"),
     }
 }
