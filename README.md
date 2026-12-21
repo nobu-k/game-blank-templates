@@ -23,6 +23,7 @@ React and Vite, and run in the browser.
 | [Snake](web/learn/snake/README.md) | Steer the snake to the apples. Each one makes it longer, and faster. | 9 |
 | [Minesweeper](web/learn/minesweeper/README.md) | Find the hidden mines. Each number tells how many touch its square. | 10 |
 | [SameGame](web/learn/samegame/README.md) | Remove groups of matching tiles. The bigger the group, the more points. | 13 |
+| [Bricks](web/learn/bricks/README.md) | Bounce the ball off your paddle and break every brick in the wall. | 11 |
 
 ## How the exercises work
 
