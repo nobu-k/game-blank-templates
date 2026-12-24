@@ -1,4 +1,6 @@
 import type { Check, Step } from './check.ts'
+import { asSnapshot, compare } from './feedback.ts'
+import type { Feedback, Snapshot } from './feedback.ts'
 
 export interface CheckResult extends Check {
   got: string
@@ -57,3 +59,44 @@ export const progress: Record<string, Progress> = Object.fromEntries(
     return [id, measure(id)]
   }),
 )
+
+/** When this page checked everyone's code. */
+export const checkedAt = new Date()
+
+function snapshotOf({ steps, finished }: Progress): Snapshot {
+  const checks = steps[finished]?.checks ?? []
+  return {
+    finished,
+    passed: checks.filter((check) => check.passed).length,
+    results: checks.map((check) => check.got),
+  }
+}
+
+/** Compares with what the page saw before it reloaded, and remembers this. */
+function changeSince(id: string, now: Progress): Feedback | undefined {
+  const key = `learn-results:${id}`
+  try {
+    const before = asSnapshot(JSON.parse(sessionStorage.getItem(key) ?? 'null'))
+    const snapshot = snapshotOf(now)
+    sessionStorage.setItem(key, JSON.stringify(snapshot))
+    return compare(before, snapshot, now.steps.length)
+  } catch {
+    return undefined
+  }
+}
+
+const changes = Object.fromEntries(
+  Object.entries(progress).map(([id, each]) => [id, changeSince(id, each)]),
+)
+// A save reloads the page of the game being worked on.
+const loadedOn = decodeURIComponent(location.hash.slice(1))
+const told = new Set<string>()
+
+/** What the last save changed in a game, until the guide has told it. */
+export function newsFor(id: string): Feedback | undefined {
+  return id === loadedOn && !told.has(id) ? changes[id] : undefined
+}
+
+export function markTold(id: string) {
+  told.add(id)
+}

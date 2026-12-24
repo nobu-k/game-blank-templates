@@ -6,6 +6,8 @@ import { Home } from '../src/Home.tsx'
 import { Shell } from '../src/Shell.tsx'
 import { CrashNotice } from './CrashNotice.tsx'
 import { Guide } from './Guide.tsx'
+import { LessonDialog } from './lessons/LessonDialog.tsx'
+import { openAllLessons } from './lessons/store.ts'
 import { progress } from './progress.ts'
 
 createRoot(document.getElementById('root')!).render(
@@ -16,11 +18,22 @@ createRoot(document.getElementById('root')!).render(
         <Home
           title="Build classic games"
           intro={
-            <p>
-              Pick a game. You write its rules one small function at a time,
-              and after each one the game can do something new. Games near the
-              top are the easiest.
-            </p>
+            <>
+              <p>
+                Pick a game. You write its rules one small function at a time,
+                and after each one the game can do something new. Games near
+                the top are the easiest.
+              </p>
+              <p className="home-lessons">
+                <button type="button" onClick={openAllLessons}>
+                  Quizzes on the basics
+                </button>
+                <span>
+                  New to <code>map</code>, <code>filter</code> or loops? Short
+                  lessons with a quiz, whenever you like.
+                </span>
+              </p>
+            </>
           }
           renderExtra={({ id }) => {
             const { finished, steps } = progress[id] ?? { finished: 0, steps: [] }
@@ -50,5 +63,6 @@ createRoot(document.getElementById('root')!).render(
         </div>
       )}
     />
+    <LessonDialog />
   </StrictMode>,
 )

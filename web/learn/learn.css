@@ -1,5 +1,35 @@
 /* Learning mode: the game, with the guide beside it. */
 
+:root {
+  --good: light-dark(#1a7a48, #2f9e64);
+  --good-text: light-dark(#0f5a36, #7de3ad);
+  --good-back: light-dark(#dcf5e6, #12331f);
+  --warn-text: light-dark(#7a4300, #ffc078);
+  --warn-back: light-dark(#fff0d9, #3a2a12);
+  --bad: light-dark(#c4332a, #d9534a);
+  --bad-text: light-dark(#9c221b, #ffa39c);
+  --bad-back: light-dark(#fde3e1, #3d1715);
+}
+
+dialog.lessons .muted {
+  color: var(--muted);
+}
+
+/* A button that looks like a link */
+button.link {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  white-space: normal;
+  text-align: inherit;
+  color: var(--accent);
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 .learn {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 25rem;
@@ -104,9 +134,9 @@ aside.guide .checks {
 
 aside.guide .checks li {
   display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr);
-  gap: 0.25rem 0.5rem;
-  align-items: baseline;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 0.25rem 0.625rem;
+  align-items: center;
 }
 
 aside.guide .checks code {
@@ -114,16 +144,22 @@ aside.guide .checks code {
 }
 
 aside.guide .checks .mark {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 800;
+  color: #fff;
 }
 
 aside.guide .checks .passed .mark {
-  color: light-dark(#1a7a48, #5fd398);
+  background: var(--good);
 }
 
 aside.guide .checks .failed .mark {
-  color: light-dark(#b3261e, #ff8f87);
+  background: var(--bad);
 }
 
 aside.guide .checks dl {
@@ -194,4 +230,575 @@ aside.guide summary {
   width: 6rem;
   height: 0.5rem;
   accent-color: var(--yellow);
+}
+
+/* What the last save changed */
+
+aside.guide .progress .is-new {
+  animation: square-pop 500ms ease-out calc(var(--order) * 120ms + 150ms) backwards;
+}
+
+@keyframes square-pop {
+  from {
+    scale: 0.2;
+    border-color: var(--control-edge);
+    background: transparent;
+  }
+  60% {
+    scale: 1.35;
+  }
+}
+
+aside.guide .celebration {
+  position: relative;
+  margin-top: 1rem;
+  padding: 0.75rem 1rem 0.875rem;
+  border: 2px solid var(--good);
+  border-radius: 14px;
+  color: var(--good-text);
+  background: var(--good-back);
+  animation: celebration-in 450ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+
+@keyframes celebration-in {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+aside.guide .celebration p {
+  margin: 0.375rem 0;
+}
+
+aside.guide .celebration-title {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+aside.guide .celebration-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  color: #fff;
+  background: var(--good);
+}
+
+aside.guide .celebration-next {
+  font-weight: 600;
+}
+
+.confetti {
+  position: absolute;
+  top: 1.5rem;
+  left: 1.6rem;
+  pointer-events: none;
+}
+
+.confetti i {
+  --angle: calc(var(--i) * 22.5deg);
+  position: absolute;
+  width: 7px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--red);
+  opacity: 0;
+  animation: confetti 1100ms ease-out 250ms;
+}
+
+.confetti i:nth-child(4n + 2) {
+  background: var(--yellow);
+}
+
+.confetti i:nth-child(4n + 3) {
+  background: var(--blue);
+}
+
+.confetti i:nth-child(4n) {
+  background: var(--purple);
+}
+
+@keyframes confetti {
+  from {
+    opacity: 1;
+    transform: rotate(var(--angle)) translateY(0) rotate(0);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(-5.5rem) rotate(540deg);
+  }
+}
+
+aside.guide .note {
+  margin-top: 1rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: 10px;
+  background: var(--page);
+  animation: celebration-in 300ms ease-out backwards;
+}
+
+aside.guide .note.is-good {
+  color: var(--good-text);
+  background: var(--good-back);
+}
+
+aside.guide .note.is-warn {
+  color: var(--warn-text);
+  background: var(--warn-back);
+}
+
+aside.guide .note.is-bad {
+  color: var(--bad-text);
+  background: var(--bad-back);
+}
+
+/* Over the game, so that it shows even when the guide is out of sight */
+.toast {
+  position: fixed;
+  z-index: 100;
+  top: calc(var(--shell-bar) + 0.5rem);
+  left: 0;
+  right: 0;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  color: var(--text);
+  background: var(--control);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
+  animation: toast-in 350ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    translate: 0 -1.5rem;
+  }
+}
+
+.toast button {
+  min-height: 3rem;
+  border: 0;
+  color: inherit;
+  background: none;
+}
+
+.toast .toast-text {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0 0.5rem 0 0.625rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  white-space: normal;
+  text-align: left;
+}
+
+.toast .toast-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--muted);
+}
+
+.toast.is-good {
+  color: var(--good-text);
+  background: var(--good-back);
+  outline: 2px solid var(--good);
+}
+
+.toast.is-good .toast-mark {
+  background: var(--good);
+}
+
+.toast.is-warn {
+  color: var(--warn-text);
+  background: var(--warn-back);
+}
+
+.toast.is-warn .toast-mark {
+  background: var(--warn-text);
+}
+
+.toast.is-bad {
+  color: var(--bad-text);
+  background: var(--bad-back);
+}
+
+.toast.is-bad .toast-mark {
+  background: var(--bad);
+}
+
+.toast .toast-close {
+  padding: 0 1rem 0 0.5rem;
+  font-size: 0.875rem;
+  opacity: 0.7;
+}
+
+/* How many checks pass */
+
+aside.guide .status {
+  margin: 0 0 0.875rem;
+}
+
+aside.guide .status p {
+  margin: 0;
+}
+
+aside.guide .status-bar {
+  display: grid;
+  gap: 3px;
+  height: 0.5rem;
+  margin: 0.375rem 0;
+}
+
+aside.guide .status-bar span {
+  border-radius: 99px;
+  background: light-dark(#f0c6c2, #5a2622);
+}
+
+aside.guide .status-bar .is-pass {
+  background: var(--good);
+}
+
+aside.guide .status-time {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+/* The lessons a step offers */
+
+aside.guide .lesson-chips {
+  margin: 1rem 0 0;
+  padding: 0.5rem 0.875rem 0.75rem;
+  border: 1px dashed var(--control-edge);
+  border-radius: 10px;
+}
+
+aside.guide .lesson-chips p {
+  margin: 0 0 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.lesson-chips ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-chips .chip {
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+}
+
+.lesson-chips .chip.is-done {
+  border-color: var(--good);
+}
+
+.lesson-chips .chip-mark {
+  margin-right: 0.3em;
+  color: var(--good-text);
+}
+
+aside.guide .all-lessons {
+  margin-top: 2rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.home-lessons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.home-lessons button {
+  border-color: var(--accent);
+}
+
+/* The window with the lessons */
+
+dialog.lessons {
+  width: min(46rem, 100vw - 1.5rem);
+  max-height: calc(100svh - 1.5rem);
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--control);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.45);
+}
+
+dialog.lessons::backdrop {
+  background: rgb(5 12 18 / 0.55);
+}
+
+dialog.lessons .lessons-inside {
+  padding: 1rem 1.5rem 1.5rem;
+}
+
+dialog.lessons .lessons-inside h2 {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 1.625rem;
+  line-height: 1.2;
+}
+
+dialog.lessons .lessons-inside h3 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+dialog.lessons .lessons-inside p {
+  margin: 0.5rem 0;
+}
+
+dialog.lessons .lessons-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+dialog.lessons .lessons-close {
+  width: 2.5rem;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+}
+
+dialog.lessons .lesson-group {
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+dialog.lessons .done-badge {
+  margin-left: 0.625rem;
+  padding: 0.15em 0.6em;
+  border-radius: 99px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  vertical-align: middle;
+  white-space: nowrap;
+  color: var(--good-text);
+  background: var(--good-back);
+}
+
+dialog.lessons .lesson-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+dialog.lessons .lesson-card {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.625rem 0.875rem;
+  font-weight: 600;
+  text-align: left;
+  white-space: normal;
+}
+
+dialog.lessons .lesson-card .done-badge {
+  margin: 0;
+}
+
+dialog.lessons pre.code,
+dialog.lessons .code-input,
+dialog.lessons .outcome code,
+dialog.lessons .choice code {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.9375rem;
+}
+
+dialog.lessons pre.code {
+  margin: 0.5rem 0;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  border-radius: 10px;
+  background: var(--page);
+}
+
+dialog.lessons .playground .code-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--control-edge);
+  border-radius: 10px;
+  line-height: 1.5;
+  tab-size: 2;
+  resize: vertical;
+  color: var(--text);
+  background: var(--page);
+}
+
+dialog.lessons .playground .code-input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+dialog.lessons .playground-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.5rem 0;
+}
+
+dialog.lessons .outcome {
+  display: grid;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding: 0.625rem 1rem;
+  border: 2px solid var(--control-edge);
+  border-radius: 10px;
+}
+
+dialog.lessons .outcome-row {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: baseline;
+}
+
+dialog.lessons .outcome-row code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+dialog.lessons .outcome-label {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+dialog.lessons .outcome-row.is-error code {
+  font-family: inherit;
+  color: var(--bad-text);
+}
+
+dialog.lessons .questions {
+  display: grid;
+  gap: 1.25rem;
+  margin: 1rem 0 0;
+  padding-left: 1.5rem;
+}
+
+dialog.lessons .question-ask {
+  font-weight: 700;
+}
+
+dialog.lessons .choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.5rem;
+}
+
+dialog.lessons .choices.is-code {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+dialog.lessons .choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.875rem;
+  text-align: left;
+  white-space: normal;
+}
+
+dialog.lessons .choice code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+dialog.lessons .choice.is-right,
+dialog.lessons .choice.is-wrong {
+  opacity: 1 !important;
+}
+
+dialog.lessons .choice.is-right {
+  border: 2px solid var(--good);
+  background: var(--good-back);
+}
+
+dialog.lessons .choice.is-wrong {
+  border: 2px solid var(--bad);
+  background: var(--bad-back);
+}
+
+dialog.lessons .choice-mark {
+  font-weight: 800;
+}
+
+dialog.lessons .choice .crash {
+  font-style: italic;
+}
+
+dialog.lessons .choice.is-right .choice-mark {
+  color: var(--good-text);
+}
+
+dialog.lessons .choice.is-wrong .choice-mark {
+  color: var(--bad-text);
+}
+
+dialog.lessons .why {
+  padding: 0.375rem 0.75rem;
+  border-radius: 8px;
+}
+
+dialog.lessons .why.is-right {
+  color: var(--good-text);
+  background: var(--good-back);
+}
+
+dialog.lessons .why.is-wrong {
+  color: var(--bad-text);
+  background: var(--bad-back);
+}
+
+dialog.lessons .why.is-wrong button.link {
+  color: inherit;
+}
+
+dialog.lessons .quiz-score {
+  margin-top: 1.25rem !important;
+  font-weight: 700;
+}
+
+dialog.lessons .lesson-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
 }

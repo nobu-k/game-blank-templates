@@ -37,6 +37,11 @@ that folder, `meta.tsx` and helpers for the checks included: those must not
 import `./game.ts`, or the home-page icon and the check drawings would run on
 the learner's code.
 
+After a save reloads the page, the guide compares the results with the
+ones from before (kept in `sessionStorage`, see `learn/feedback.ts`) and
+says what changed: steps that pass now, more or fewer passing checks, or a
+step that stopped passing. A game needs nothing for that.
+
 When a step crashes in learning mode, React also logs "The above error
 occurred in <App>" to the console. That is expected: the crash notice shows
 the same error.
@@ -92,6 +97,28 @@ This is the part that matters most.
 - Use `context` to show what the call is about, such as the board drawing.
 - Cover the edges a learner will miss: off the board, empty input, the last
   row or column.
+
+## Quizzes on the basics
+
+Learning mode has short, optional lessons on the parts of JavaScript the steps
+use, such as `map`, `filter`, loops, `?.` and spread, each with a
+playground and a quiz (`learn/lessons/lessons.ts`). The guide offers each
+step the lessons that fit it: `learn/lessons/uses.ts` matches every lesson's
+patterns against the body of the finished function in
+`src/games/<id>/game.ts` and against the step's `hint`. So a new game gets
+its lessons by itself. But:
+
+- When a step needs a JavaScript feature that no lesson covers, add a lesson
+  instead of explaining the feature at length in the hint. A lesson has a
+  short explanation, an example for the playground, 3 to 6 questions, and
+  the patterns that find it. Put each question's right choice first; the
+  quiz mixes them up.
+- `learn/lessons/lessons.test.ts` runs the code of every question, and checks
+  that the right choice is exactly what it gives (written as `show()` writes
+  values, or `'an error'` for a crash) and that no other choice is. It also
+  checks that every lesson is offered by at least one step.
+- Write quiz code without semicolons, and never start a line with `(`, `[` or
+  a backtick: such a line joins the one before it.
 
 ## Writing for learners
 
@@ -156,6 +183,8 @@ Then play it in a browser, both ways:
 1. `npm run dev`: play the finished game to the end, with mouse, keyboard
    and touch, in light and dark, at 1280 × 800 and at 375 × 667.
 2. `npm run learn`: in a copy, fill in the steps one at a time with real
-   solutions. After each save the page reloads, the guide moves to the next
-   step, and the game does what that step's `tryIt` promises. Then check that
+   solutions. After each save the page reloads, the guide says the step
+   passed and moves to the next one, and the game does what that step's
+   `tryIt` promises. Open the lessons the guide offers: they should fit the
+   step. Then check that
    a typical mistake (a crash, a missing return) gives a clear message.

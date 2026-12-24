@@ -15,8 +15,11 @@ browser. Then repeat:
 
 1. The panel beside the game says which file to open. It's always the next number.
 2. Read the comment at the top of the file, write the function and save.
-3. The page reloads and checks your function. When every check passes, play with
-   what's new and go on to the next file.
+3. The page reloads, checks your function and tells you how it went. When every
+   check passes, play with what's new and go on to the next file.
+
+New to something a step needs, such as `map` or `filter`? The panel links to a
+short lesson with a quiz about it.
 
 Stuck? Open the hint in the panel. Still stuck? Every solution is in
 [`src/games/flood/game.ts`](../../src/games/flood/game.ts), under the same name.
