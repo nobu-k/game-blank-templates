@@ -61,8 +61,14 @@ The desktop versions run on Windows, macOS and Linux.
   what yours returned.
 - Save, and the game picks up your code by itself: the web page reloads,
   the Python window reloads it, and the Rust program rebuilds and restarts.
-  When every check passes, the panel tells you what to try in the game, and
-  moves on to the next step.
+  The panel then says how your save went: a step that passes now gets a
+  message you can't miss, and otherwise it says whether more or fewer checks
+  pass than before, or whether nothing changed. When every check passes, it
+  tells you what to try in the game, and moves on to the next step.
+- New to something a step needs, such as `map` in TypeScript, list
+  comprehensions in Python or iterators in Rust? The panel offers short,
+  optional lessons on the parts of the language each step uses, each with a
+  quiz. The panel also links to the list of them all.
 - Stuck? Each step has a hint, and the finished functions are in each game's
   `game` file, under the same names.
 - Mistakes are part of it: a crash, a function that never returns or a typo
