@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import functools
 import math
+import re
 from typing import Callable, NamedTuple, Sequence
 
 import pygame
@@ -578,3 +579,233 @@ def dashed_circle(surface: pygame.Surface, color, center, radius: float, width: 
         if round_ends:
             for a in (angles[0], angles[-1]):
                 pygame.draw.circle(surface, color, (center[0] + radius * math.cos(a), center[1] + radius * math.sin(a)), width / 2)
+
+
+# Text with code and bold words in it, such as the lessons' explanations.
+
+#: `code` in backticks, **bold** between double stars (with code in it, if
+#: you like), and [[a link]] in double square brackets.
+_MARKUP = re.compile(r"`([^`]+)`|\*\*(.+?)\*\*|\[\[(.+?)\]\]")
+
+
+class _Piece(NamedTuple):
+    text: str
+    font: pygame.font.Font
+    x: int
+    y: int
+    #: The number of the [[link]] it belongs to, or -1.
+    link: int
+
+
+def _styled_runs(string: str, size: int, bold: bool) -> list[tuple[str, pygame.font.Font, int]]:
+    """The string in runs of one font each, and the link number of each run."""
+    runs = []
+    links = 0
+    at = 0
+    for match in _MARKUP.finditer(string):
+        if match.start() > at:
+            runs.append((string[at : match.start()], font(size, bold), -1))
+        code, strong, link = match.groups()
+        if code is not None:
+            runs.append((code, font(size - 1, bold, mono=True), -1))
+        elif strong is not None:
+            # Bold text may have code in it: **`name` works!**
+            runs.extend(_styled_runs(strong, size, True))
+        else:
+            runs.append((link, font(size, True), links))
+            links += 1
+        at = match.end()
+    if at < len(string):
+        runs.append((string[at:], font(size, bold), -1))
+    return runs
+
+
+def _rich_layout(string: str, size: int, wrap: int, bold: bool) -> tuple[list[_Piece], int, int]:
+    """Where each word of rich_text goes, and how wide and high it all is.
+    Words in different fonts with no space between them stay together."""
+    base = font(size, bold)
+    line_height = base.get_linesize()
+    words: list[list[tuple[str, pygame.font.Font, int]]] = [[]]
+    gaps: list[int] = [0]
+    breaks: set[int] = set()
+    for text_run, each, link in _styled_runs(string, size, bold):
+        for part in re.split(r"(\s+)", text_run):
+            if not part:
+                continue
+            if part.isspace():
+                if words[-1]:
+                    words.append([])
+                    gaps.append(0)
+                gaps[-1] += each.size(" ")[0] * part.count(" ")
+                if "\n" in part:
+                    breaks.add(len(words) - 1)
+            else:
+                words[-1].append((part, each, link))
+    pieces: list[_Piece] = []
+    x = y = width = 0
+    for index, word in enumerate(words):
+        if not word:
+            continue
+        word_width = sum(each.size(part)[0] for part, each, _ in word)
+        gap = gaps[index] if x > 0 else 0
+        if index in breaks or (x > 0 and wrap and x + gap + word_width > wrap):
+            x, gap = 0, 0
+            y += line_height
+        x += gap
+        for part, each, link in word:
+            if wrap and each.size(part)[0] > wrap:
+                # A word wider than a whole line, such as a long file name, gets
+                # lines of its own, broken after a / or _ where it can be.
+                if x > 0:
+                    x = 0
+                    y += line_height
+                while each.size(part)[0] > wrap and len(part) > 1:
+                    fits = next((n for n in range(len(part) - 1, 0, -1) if each.size(part[:n])[0] <= wrap), 1)
+                    nice = max(part.rfind("/", 0, fits), part.rfind("_", 0, fits))
+                    if nice > 0:
+                        fits = nice + 1
+                    pieces.append(_Piece(part[:fits], each, 0, y, link))
+                    width = max(width, each.size(part[:fits])[0])
+                    part = part[fits:]
+                    y += line_height
+            pieces.append(_Piece(part, each, x, y, link))
+            x += each.size(part)[0]
+            width = max(width, x)
+    return pieces, width, (y + line_height if pieces else 0)
+
+
+def rich_text(
+    surface: pygame.Surface,
+    string: str,
+    size: int,
+    color,
+    pos: tuple[int, int],
+    wrap: int = 0,
+    bold: bool = False,
+    link_color=None,
+    links: list[tuple[int, pygame.Rect]] | None = None,
+) -> pygame.Rect:
+    """Draws text in which `code` is in the monospace font, **bold** is bold
+    and [[a link]] is bold and underlined, in link_color if given. Lines break
+    at wrap. Each link's number (0 for the first) and rect go into links, if
+    given. Returns where the text went."""
+    pieces, width, height = _rich_layout(string, size, wrap, bold)
+    ascent = font(size, bold).get_ascent()
+    line_height = font(size, bold).get_linesize()
+    under = pos[1] + ascent + 2
+    previous: _Piece | None = None
+    for piece in pieces:
+        ink = link_color if piece.link >= 0 and link_color else color
+        image = piece.font.render(piece.text, True, ink)
+        left = pos[0] + piece.x
+        surface.blit(image, (left, pos[1] + piece.y + ascent - piece.font.get_ascent()))
+        if piece.link >= 0:
+            # Under the spaces between the words of a link too.
+            joined = previous and previous.link == piece.link and previous.y == piece.y
+            start = pos[0] + previous.x + previous.font.size(previous.text)[0] if joined else left
+            pygame.draw.line(surface, ink, (start, under + piece.y), (left + image.get_width() - 1, under + piece.y))
+            if links is not None:
+                links.append((piece.link, pygame.Rect(start, pos[1] + piece.y, left + image.get_width() - start, line_height)))
+        previous = piece
+    return pygame.Rect(pos[0], pos[1], width, height)
+
+
+def rich_size(string: str, size: int, wrap: int = 0, bold: bool = False) -> tuple[int, int]:
+    """How big rich_text draws string."""
+    _, width, height = _rich_layout(string, size, wrap, bold)
+    return width, height
+
+
+# Marks drawn as shapes, since not every font has ✓ and ✗.
+
+#: The kinds of mark: check ✓, cross ✗, bang !, again ↻ and close ✕.
+MARKS = ("check", "cross", "bang", "again", "close")
+
+
+def _draw_mark(big: pygame.Surface, kind: str, box: pygame.Rect, color, width: float) -> None:
+    def at(x: float, y: float) -> tuple[float, float]:
+        return box.x + box.width * x, box.y + box.height * y
+
+    def line(points: list[tuple[float, float]]) -> None:
+        dots = [at(*point) for point in points]
+        pygame.draw.lines(big, color, False, dots, round(width))
+        for dot in dots:
+            pygame.draw.circle(big, color, dot, width / 2)
+
+    if kind == "check":
+        line([(0.16, 0.54), (0.4, 0.78), (0.86, 0.26)])
+    elif kind in ("cross", "close"):
+        reach = 0.2 if kind == "cross" else 0.14
+        line([(reach, reach), (1 - reach, 1 - reach)])
+        line([(1 - reach, reach), (reach, 1 - reach)])
+    elif kind == "bang":
+        line([(0.5, 0.14), (0.5, 0.58)])
+        pygame.draw.circle(big, color, at(0.5, 0.84), width * 0.62)
+    elif kind == "again":
+        # Most of a circle, clockwise from the top right round to the top
+        # left, with the arrow's head there pointing on round.
+        center, radius = at(0.5, 0.55), box.width * 0.34
+        start, end = math.radians(-50), math.radians(235)
+        points = [(center[0] + radius * math.cos(a), center[1] + radius * math.sin(a)) for a in (start + (end - start) * i / 24 for i in range(25))]
+        pygame.draw.lines(big, color, False, points, round(width))
+        tip = points[-1]
+        ahead = (-math.sin(end), math.cos(end))
+        out = (math.cos(end), math.sin(end))
+        size = width * 1.5
+        pygame.draw.polygon(big, color, [
+            (tip[0] + ahead[0] * size * 1.1, tip[1] + ahead[1] * size * 1.1),
+            (tip[0] - ahead[0] * size * 0.3 + out[0] * size, tip[1] - ahead[1] * size * 0.3 + out[1] * size),
+            (tip[0] - ahead[0] * size * 0.3 - out[0] * size, tip[1] - ahead[1] * size * 0.3 - out[1] * size),
+        ])
+
+
+@functools.cache
+def mark_image(kind: str, size: int, color, weight: float = 0.13) -> pygame.Surface:
+    """A mark (one of MARKS) size pixels square, its lines weight times size thick."""
+
+    def draw(big: pygame.Surface, scale: int) -> None:
+        _draw_mark(big, kind, big.get_rect(), color, max(1.0, size * scale * weight))
+
+    return smooth((size, size), draw, background=color)
+
+
+def mark(surface: pygame.Surface, kind: str, rect: pygame.Rect, color, weight: float = 0.13) -> None:
+    """Draws a mark (one of MARKS) into a square rect."""
+    surface.blit(mark_image(kind, rect.width, tuple(color), weight), rect)
+
+
+@functools.cache
+def round_mark_image(kind: str, diameter: int, fill, color) -> pygame.Surface:
+    def draw(big: pygame.Surface, scale: int) -> None:
+        middle = big.get_width() / 2
+        pygame.draw.circle(big, fill, (middle, middle), middle)
+        inner = big.get_rect().inflate(-big.get_width() * 0.5, -big.get_height() * 0.5)
+        _draw_mark(big, kind, inner, color, max(1.0, diameter * scale * 0.11))
+
+    return smooth((diameter, diameter), draw, background=fill)
+
+
+def round_mark(surface: pygame.Surface, kind: str, center, diameter: int, fill, color=theme.WHITE) -> pygame.Rect:
+    """A round badge of fill with a mark (one of MARKS) on it, such as a
+    white ✓ on green. Returns where it went."""
+    image = round_mark_image(kind, diameter, tuple(fill), tuple(color))
+    rect = image.get_rect(center=(round(center[0]), round(center[1])))
+    surface.blit(image, rect)
+    return rect
+
+
+@functools.cache
+def _shadow_image(size: tuple[int, int], radius: int, blur: int, alpha: int) -> pygame.Surface:
+    image = pygame.Surface((size[0] + blur * 2, size[1] + blur * 2), pygame.SRCALPHA)
+    for step in range(blur, 0, -2):
+        layer = pygame.Surface(image.get_size(), pygame.SRCALPHA)
+        rect = pygame.Rect(blur - step, blur - step, size[0] + step * 2, size[1] + step * 2)
+        pygame.draw.rect(layer, (0, 0, 0, round(alpha * 2 / blur)), rect, border_radius=radius + step)
+        image.blit(layer, (0, 0))
+    return image
+
+
+def shadow(surface: pygame.Surface, rect: pygame.Rect, radius: int, offset: int = 10, blur: int = 24, alpha: int = 70) -> None:
+    """A soft shadow under rect, offset pixels further down, fading out over blur pixels."""
+    image = _shadow_image(rect.size, radius, blur, alpha)
+    surface.blit(image, (rect.x - blur, rect.y - blur + offset))

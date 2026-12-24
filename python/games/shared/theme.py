@@ -18,6 +18,16 @@ PASS = (26, 122, 72)
 FAIL = (179, 38, 30)
 WHITE = (255, 255, 255)
 
+# What learning mode says about your code: good news, a warning and bad news,
+# each with a strong color, a text color and a pale background.
+GOOD, GOOD_TEXT, GOOD_BACK = (26, 122, 72), (15, 90, 54), (220, 245, 230)
+WARN_TEXT, WARN_BACK = (122, 67, 0), (255, 240, 217)
+BAD, BAD_TEXT, BAD_BACK = (196, 51, 42), (156, 34, 27), (253, 227, 225)
+#: A check that fails, in the bar that shows how many pass.
+BAD_BAR = (240, 198, 194)
+#: Over everything behind a window, at BACKDROP_ALPHA of 255.
+BACKDROP, BACKDROP_ALPHA = (5, 12, 18), 140
+
 # Piece colors, each with a darker ink for symbols drawn on it.
 RED, RED_INK = (238, 90, 82), (163, 35, 31)
 YELLOW, YELLOW_INK = (244, 193, 61), (168, 116, 0)
@@ -55,6 +65,12 @@ def ease_out_cubic(t: float) -> float:
     """Like ease_out, slowing down more towards the end (cubic)."""
     t = max(0.0, min(t, 1.0))
     return 1 - (1 - t) ** 3
+
+
+def ease_out_back(t: float) -> float:
+    """Fast at first, going a little past the end before it settles there."""
+    t = max(0.0, min(t, 1.0))
+    return 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2
 
 
 def ease_in(t: float) -> float:

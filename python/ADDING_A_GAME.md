@@ -43,6 +43,39 @@ So: never import `game.py` in `app.py` or `state.py`. Starters must not raise
 or hang, and the game must run with every combination of finished and
 starter steps that comes before a given step.
 
+After each save the guide says what changed (`games/shared/feedback.py`
+compares the results before and after it): steps that pass now, a step that
+stopped passing, more or fewer checks passing, or the same results. A step
+that passes gets a message over the game and a card in the guide with its
+`try_it`, so write `try_it` as something to do in the game right now.
+
+## Quizzes on the basics
+
+Learning mode has short, optional lessons on the parts of Python the steps
+use, such as list comprehensions, `range`, loops, `in` and slices, each with
+a box to try code in and a quiz (`games/shared/lessons.py`). The guide offers
+each step the lessons that fit it: `games/shared/uses.py` reads the finished
+function in `games/<id>/game.py` (with `ast`), lists what it uses (a
+comprehension, `len()`, `.append()`, `//`, a function that calls itself...)
+and matches that against each lesson's `code` and `params`. It also matches
+each lesson's `hint` pattern against the step's hint, for code the hint
+mentions. So a new game gets its lessons by itself. But:
+
+- When a step needs a Python feature that no lesson covers, add a lesson
+  instead of explaining the feature at length in the hint. A `Lesson` has a
+  short explanation (code in backticks), an example for the playground, 3 to 6
+  questions, and the patterns that find it. Put each question's right choice
+  first; the quiz mixes them up, the same way every time.
+- A `CodeQuestion` asks what its code gives: make its last line the value
+  to guess. A `PickQuestion` asks which piece of code gives a value.
+- `tests/test_lessons.py` runs the code of every question as the playground
+  does, in a new Python, and checks that the right choice is exactly what it
+  gives (written as `repr` writes values, or `'an error'` for a crash) and
+  that no other choice is. It also checks that every lesson is offered by at
+  least one step, and that most steps get some lesson.
+- Finished lessons are saved with `games/shared/storage.py`, under the key
+  `lessons.done`.
+
 ## Conventions
 
 - Names are the web version's in snake_case: `tileAt` becomes `tile_at`.
@@ -93,8 +126,14 @@ ones above there are:
   `ui.SHAPES` has one for each color in `theme.PIECES`; `theme.PIECES_SIX` and
   `ui.SHAPES_SIX` add a sixth, white (`theme.WHITE_PIECE`) with a star.
 - `theme.mix(a, b, t)` for colors, and `theme.ease_out`,
-  `theme.ease_out_cubic`, `theme.ease_in`, `theme.ease_in_out` and
-  `theme.approach` for animations.
+  `theme.ease_out_cubic`, `theme.ease_out_back`, `theme.ease_in`,
+  `theme.ease_in_out` and `theme.approach` for animations.
+- `ui.rich_text(surface, string, size, color, pos, wrap)` (and `ui.rich_size`)
+  for text with `code` in backticks, **bold** and [[links]] in it.
+- `ui.mark(surface, kind, rect, color)` draws a check, cross, bang, again
+  arrow or close cross, and `ui.round_mark` puts one on a colored circle.
+  The fonts lack these signs, so draw them this way. `ui.shadow` puts a soft
+  shadow under a card.
 
 ## Before you finish
 

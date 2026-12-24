@@ -35,9 +35,17 @@ runs from the start but doesn't work properly yet.
 
 The panel beside the game says which file to open. Write the function and
 save: the window notices, checks your code, and restarts the game with it.
-When every check passes, the panel says what to try in the game, and moves on
-to the next step. Stuck? Open the hint. Every solution is in
-`games/<game>/game.py`, under the same name.
+The panel shows each check: what it should give, and what yours gave. It
+also says what your save changed: a step that passes now (with a message over
+the game that's hard to miss), more or fewer checks passing, or the same
+results as before. When every check passes, the panel says what to try in
+the game, and moves on to the next step. Stuck? Open the hint. Every solution
+is in `games/<game>/game.py`, under the same name.
+
+New to something a step needs, such as list comprehensions, `range` or
+loops? The panel offers short lessons on the parts of Python each step uses,
+each with a box to try code in and a quiz. They are optional. The list of
+games has a button for all of them, "Quizzes on the basics".
 
 No window? `python learn.py samegame --check` shows the same in the terminal.
 
@@ -60,5 +68,7 @@ however far you've got.
   the learner's functions.
 - `games/shared/`: colors, drawing helpers, the checks, the guide panel, and
   the runner, which shows the list, opens games and reloads learners' code.
+  The lessons and their quizzes are in `lessons.py`, and `lesson_window.py`
+  shows them.
 
 To add a game, see [ADDING_A_GAME.md](ADDING_A_GAME.md).

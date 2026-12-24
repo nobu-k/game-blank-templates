@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import importlib
 import sys
+import time
 import traceback
 from collections import Counter
 from pathlib import Path
@@ -19,7 +20,9 @@ from games import all_games
 from games.shared import storage, theme, ui
 from games.shared.app import GameApp
 from games.shared.checks import Progress, measure
+from games.shared.feedback import Snapshot, compare, snapshot_of
 from games.shared.guide import Guide
+from games.shared.lesson_window import LessonWindow
 
 ROOT = Path(__file__).resolve().parents[2]
 BAR = 44
@@ -97,8 +100,11 @@ class Runner:
         self.screen = pygame.display.set_mode(size, pygame.RESIZABLE)
         self.clock = pygame.time.Clock()
         self.games = all_games()
-        self.guide = Guide()
+        #: The lessons and their quizzes, in learning mode.
+        self.lessons = LessonWindow() if learn else None
+        self.guide = Guide(self.lessons)
         self.back = ui.Button("‹ All games", self.show_home)
+        self.quizzes = ui.Button("Quizzes on the basics", self.lessons.open_all if self.lessons else lambda: None)
         self.home_scroll = 0
         self.home_scroll_limit = 0
         self.home_cards: list[tuple[pygame.Rect, str]] = []
@@ -109,6 +115,10 @@ class Runner:
         self.progress: Progress | None = None
         self.crash: str | None = None
         self.load_error: str | None = None
+        #: The results before the last reload, to tell what a save changed.
+        self.snapshot: Snapshot | None = None
+        #: When the checks last ran, as hours:minutes:seconds.
+        self.checked_at = ""
         self.mtimes: dict[Path, float] = {}
         self.running = True
         if game_id:
@@ -139,6 +149,7 @@ class Runner:
         pygame.display.set_caption(f"{meta.title} · {self.site_title}")
         if self.learn:
             self.mtimes = self.read_mtimes()
+            self.snapshot = None
             self.reload(fresh=False)
         else:
             self.rules = importlib.import_module(f"games.{game_id}.game")
@@ -164,8 +175,15 @@ class Runner:
             self.app = None
             self.load_error = describe_crash(error)
             self.crash = self.load_error
+            self.guide.tell(None)
             return
         self.progress = learner_progress(self.game_id, self.rules)
+        self.checked_at = time.strftime("%H:%M:%S")
+        # Say what the save changed, compared with the last results that ran,
+        # but nothing when the game has only just opened.
+        now = snapshot_of(self.progress)
+        self.guide.tell(compare(self.snapshot, now, len(self.progress.steps)) if fresh else None)
+        self.snapshot = now
         self.start_app()
 
     def read_mtimes(self) -> dict[Path, float]:
@@ -187,6 +205,8 @@ class Runner:
                 self.running = False
             elif event.type == pygame.VIDEORESIZE:
                 self.screen = pygame.display.get_surface()
+            elif self.lessons and self.lessons.handle_event(event):
+                pass
             elif self.game_id is None:
                 self.handle_home(event)
             elif self.back.handle(event) or (self.learn and self.guide.handle_event(event)):
@@ -200,6 +220,8 @@ class Runner:
                 self.reload(fresh=True)
         if self.game_id:
             self.guarded(lambda: self.app and self.app.update(min(seconds, 0.1)))
+        if self.learn:
+            self.guide.update(seconds)
         self.draw()
 
     def guarded(self, action) -> None:
@@ -216,7 +238,12 @@ class Runner:
         self.screen.fill(theme.PAGE)
         if self.game_id is None:
             self.draw_home()
-            return
+        else:
+            self.draw_game()
+        if self.lessons:
+            self.lessons.draw(self.screen)
+
+    def draw_game(self) -> None:
         width, height = self.screen.get_size()
         guide_width = min(GUIDE_WIDTH, width // 3) if self.learn else 0
         self.back.rect = pygame.Rect(12, 6, self.back.width(), 32)
@@ -229,7 +256,9 @@ class Runner:
         if self.crash:
             self.draw_crash(area)
         if self.learn:
-            self.guide.draw(self.screen, pygame.Rect(width - guide_width, 0, guide_width, height), self.game_id, self.progress, self.load_error)
+            guide = pygame.Rect(width - guide_width, 0, guide_width, height)
+            self.guide.draw(self.screen, guide, self.game_id, self.progress, self.load_error, self.checked_at)
+            self.guide.draw_toast(self.screen, area, self.progress)
 
     def draw_crash(self, area: pygame.Rect) -> None:
         self.screen.fill(theme.PAGE, area)
@@ -250,6 +279,8 @@ class Runner:
     def handle_home(self, event: pygame.event.Event) -> None:
         if event.type == pygame.MOUSEWHEEL:
             self.home_scroll = min(self.home_scroll_limit, max(0, self.home_scroll - event.y * 40))
+        elif self.learn and self.quizzes.handle(event):
+            pass
         elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             for rect, game_id in self.home_cards:
                 if rect.collidepoint(event.pos):
@@ -270,6 +301,8 @@ class Runner:
         )
         y = ui.text(self.screen, title, 44, theme.TEXT, (left, y), bold=True).bottom + 8
         y = ui.text(self.screen, intro, 17, theme.MUTED, (left, y), wrap=min(content, 680)).bottom + 28
+        if self.learn:
+            y = self.draw_quizzes_button(left, y - 14, content) + 28
         columns = max(1, (content + 16) // (320 + 16))
         card_width = (content - 16 * (columns - 1)) // columns
         text_width = card_width - 16 - 72 - 16 - 16
@@ -312,6 +345,19 @@ class Runner:
         bottom = y + self.home_scroll + rows * (card_height + 16) + 24
         self.home_scroll_limit = max(0, bottom - self.screen.get_height())
         self.home_scroll = min(self.home_scroll, self.home_scroll_limit)
+
+
+    def draw_quizzes_button(self, left: int, y: int, width: int) -> int:
+        """The button that opens the lessons, with a line about them. Returns its bottom."""
+        self.quizzes.rect = pygame.Rect(left, y, self.quizzes.width(), 40)
+        self.quizzes.draw(self.screen)
+        pygame.draw.rect(self.screen, theme.ACCENT, self.quizzes.rect, width=1, border_radius=10)
+        about = "New to list comprehensions, range or loops? Short lessons with a quiz, whenever you like."
+        room = width - self.quizzes.rect.width - 12
+        if ui.text_size(about, 16)[0] <= room:
+            ui.text(self.screen, about, 16, theme.MUTED, (self.quizzes.rect.right + 12, self.quizzes.rect.centery), "midleft")
+            return self.quizzes.rect.bottom
+        return ui.text(self.screen, about, 16, theme.MUTED, (left, self.quizzes.rect.bottom + 8), wrap=width).bottom
 
 
 def print_progress(game_id: str) -> None:
