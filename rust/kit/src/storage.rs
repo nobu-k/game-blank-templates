@@ -19,8 +19,12 @@ thread_local! {
 }
 
 /// Learning mode keeps its own scores, so they don't mix with the real game's.
+/// In tests that asked for memory, everything stays in memory.
 pub fn use_learning_file() {
-    *PLACE.lock().unwrap() = Place::LearningFile;
+    let mut place = PLACE.lock().unwrap();
+    if *place != Place::Memory {
+        *place = Place::LearningFile;
+    }
 }
 
 /// Keeps everything in memory, for tests: nothing is written to disk. Each
@@ -29,8 +33,17 @@ pub fn use_memory() {
     *PLACE.lock().unwrap() = Place::Memory;
 }
 
-fn path() -> Option<PathBuf> {
-    let name = match *PLACE.lock().unwrap() {
+fn place() -> Place {
+    *PLACE.lock().unwrap()
+}
+
+/// Learning mode's file, or memory in tests.
+fn learning_place() -> Place {
+    if place() == Place::Memory { Place::Memory } else { Place::LearningFile }
+}
+
+fn path(place: Place) -> Option<PathBuf> {
+    let name = match place {
         Place::File => "rust.txt",
         Place::LearningFile => "rust-learn.txt",
         Place::Memory => return None,
@@ -39,8 +52,8 @@ fn path() -> Option<PathBuf> {
     Some(PathBuf::from(home).join(".classic-games").join(name))
 }
 
-fn read_all() -> BTreeMap<String, i64> {
-    let Some(path) = path() else { return MEMORY.with_borrow(|memory| memory.clone()) };
+fn read_all(place: Place) -> BTreeMap<String, i64> {
+    let Some(path) = path(place) else { return MEMORY.with_borrow(|memory| memory.clone()) };
     let text = std::fs::read_to_string(path).unwrap_or_default();
     text.lines()
         .filter_map(|line| {
@@ -50,14 +63,10 @@ fn read_all() -> BTreeMap<String, i64> {
         .collect()
 }
 
-pub fn get(key: &str) -> Option<i64> {
-    read_all().get(key).copied()
-}
-
-pub fn set(key: &str, value: i64) {
-    let mut all = read_all();
+fn write(place: Place, key: &str, value: i64) {
+    let mut all = read_all(place);
     all.insert(key.to_owned(), value);
-    let Some(path) = path() else {
+    let Some(path) = path(place) else {
         MEMORY.set(all);
         return;
     };
@@ -66,4 +75,23 @@ pub fn set(key: &str, value: i64) {
         let _ = std::fs::create_dir_all(folder);
     }
     let _ = std::fs::write(path, text);
+}
+
+pub fn get(key: &str) -> Option<i64> {
+    read_all(place()).get(key).copied()
+}
+
+pub fn set(key: &str, value: i64) {
+    write(place(), key, value);
+}
+
+/// Like get, but always from learning mode's file (or memory in tests). The
+/// quizzes keep their progress there, also when they're opened from the game list.
+pub fn get_learning(key: &str) -> Option<i64> {
+    read_all(learning_place()).get(key).copied()
+}
+
+/// Like set, but always in learning mode's file (or memory in tests).
+pub fn set_learning(key: &str, value: i64) {
+    write(learning_place(), key, value);
 }

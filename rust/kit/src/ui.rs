@@ -4,6 +4,7 @@ use std::f32::consts::{FRAC_PI_2, PI, TAU};
 use std::sync::Arc;
 
 use eframe::egui::epaint::Tessellator;
+use eframe::egui::text::{LayoutJob, TextFormat};
 use eframe::egui::{
     self, Align2, Atom, Color32, FontData, FontDefinitions, FontFamily, FontId, Id, Mesh, Painter, Pos2, Rect, Response,
     RichText, Sense, Stroke, StrokeKind, Ui, Vec2, pos2, vec2,
@@ -123,6 +124,91 @@ pub fn count_as(amount: usize, one: &str, many: &str) -> String {
 /// How wide a piece of text is.
 pub fn text_width(ui: &Ui, text: &str, font: FontId) -> f32 {
     ui.painter().layout_no_wrap(text.to_owned(), font, Color32::WHITE).size().x
+}
+
+/// Text in which **stars** mark bold parts and `backticks` mark code, as one
+/// paragraph for a Label, which wraps it.
+pub fn rich(text: &str, size: f32, color: Color32) -> LayoutJob {
+    let mut job = LayoutJob::default();
+    let mut is_bold = false;
+    for (index, part) in text.split('`').enumerate() {
+        if index % 2 == 1 {
+            job.append(part, 0.0, TextFormat { font_id: mono(size - 1.0), color, ..TextFormat::default() });
+            continue;
+        }
+        for (count, piece) in part.split("**").enumerate() {
+            if count > 0 {
+                is_bold = !is_bold;
+            }
+            if !piece.is_empty() {
+                let font_id = if is_bold { bold(size) } else { regular(size) };
+                job.append(piece, 0.0, TextFormat { font_id, color, ..TextFormat::default() });
+            }
+        }
+    }
+    job
+}
+
+/// A paragraph of rich text that wraps at the width it gets.
+pub fn rich_label(ui: &mut Ui, text: &str, size: f32, color: Color32) -> Response {
+    ui.add(egui::Label::new(rich(text, size, color)).wrap())
+}
+
+/// A check mark, ✓, drawn with lines: the same with every font.
+pub fn check_mark(painter: &Painter, center: Pos2, size: f32, color: Color32, width: f32) {
+    let points = [vec2(-0.36, 0.02), vec2(-0.1, 0.28), vec2(0.38, -0.26)].map(|offset| center + offset * size);
+    painter.add(egui::Shape::line(points.to_vec(), Stroke::new(width, color)));
+}
+
+/// A cross, ✗, drawn with lines.
+pub fn cross_mark(painter: &Painter, center: Pos2, size: f32, color: Color32, width: f32) {
+    let d = size * 0.3;
+    let stroke = Stroke::new(width, color);
+    painter.line_segment([center + vec2(-d, -d), center + vec2(d, d)], stroke);
+    painter.line_segment([center + vec2(-d, d), center + vec2(d, -d)], stroke);
+}
+
+/// A round arrow, ↻, for "checked again".
+pub fn again_mark(painter: &Painter, center: Pos2, size: f32, color: Color32, width: f32) {
+    let radius = size * 0.3;
+    let (start, end) = (-FRAC_PI_2 + 0.9, -FRAC_PI_2 + TAU - 0.3);
+    let at = |angle: f32| center + radius * Vec2::angled(angle);
+    let points: Vec<Pos2> = (0..=20).map(|step| at(start + (end - start) * step as f32 / 20.0)).collect();
+    painter.add(egui::Shape::line(points, Stroke::new(width, color)));
+    // The arrow's head, at the end of the line, pointing on round.
+    let along = Vec2::angled(end + FRAC_PI_2);
+    let out = Vec2::angled(end);
+    let base = at(end);
+    let head = size * 0.16;
+    painter.add(egui::Shape::convex_polygon(
+        vec![base + along * head * 1.3, base + out * head, base - out * head],
+        color,
+        Stroke::NONE,
+    ));
+}
+
+/// A filled circle with a mark on it, as the guide and the toast show for good
+/// and bad news.
+pub fn round_mark(painter: &Painter, center: Pos2, diameter: f32, fill: Color32, mark: Mark) {
+    painter.circle_filled(center, diameter / 2.0, fill);
+    let width = (diameter / 9.0).max(1.8);
+    match mark {
+        Mark::Check => check_mark(painter, center, diameter * 0.62, theme::WHITE, width),
+        Mark::Cross => cross_mark(painter, center, diameter * 0.62, theme::WHITE, width),
+        Mark::Again => again_mark(painter, center, diameter * 0.9, theme::WHITE, width),
+        Mark::Warning => {
+            painter.text(center, Align2::CENTER_CENTER, "!", bold(diameter * 0.62), theme::WHITE);
+        }
+    }
+}
+
+/// What round_mark draws on its circle.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Mark {
+    Check,
+    Cross,
+    Again,
+    Warning,
 }
 
 /// Text that wraps at width, drawn with its top-left corner at pos. Returns where it went.

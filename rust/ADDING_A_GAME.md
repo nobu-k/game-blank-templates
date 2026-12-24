@@ -48,12 +48,56 @@ When a file in `learn/<id>/src` is saved, the program runs `cargo build` and,
 if that works, starts again with the new build; if not, the guide shows the
 compiler's errors and the old build keeps running.
 
+Before it starts again, the program puts a short summary of the results in
+the environment variable `KIT_RESULTS_BEFORE`: how many steps pass, how many
+checks of the next step pass, and a hash of what the learner's function gave
+in those checks. The new program
+compares that with its own results (`kit::feedback::compare`) and tells the
+learner what the save changed, in a toast over the game and at the top of the
+guide: a step passed (a green card with confetti), closer, further, a step
+stopped passing, or the same. The first start has no summary, so it says
+nothing extra.
+
 So: never call `game.rs` from `app.rs` or `state.rs`. Starters must compile,
 must not panic, loop or recurse forever, and the game must run with every
 combination of finished and starter steps that comes before a given step.
 Indexing that a starter could get wrong (`board[x]` with x from the learner)
 should go through checked code in the app, or the crash screen will show
 on the first frame.
+
+## Lessons and quizzes
+
+The guide offers lessons under each step. It finds them by itself, in the
+finished function in `games/<id>/src/game.rs`: from `pub fn <name>(` to the
+next line that starts with `pub fn`, without comment lines. A helper
+function (a plain `fn`) after it counts as part of it, so keep helpers below
+the function that uses them. Each lesson has patterns to look for in the body,
+in the signature and in the step's hint; in a pattern, `#` stands for a name
+or a number, so `#[` finds `board[row]` and `for # in` finds any `for`
+loop. A new game needs nothing more, unless its solutions use something
+that no lesson covers. `play/tests/lessons.rs` checks that every lesson is
+offered by some step and that fewer than one step in ten gets none.
+
+To add a lesson, add a `Lesson` to `kit/src/lessons/list.rs`, in the group
+it belongs to. Rust can't run code from a string, so every piece of code is
+written twice, with the `code!` macro: the text to show, then the same code
+as Rust, statements in braces and then the value to show:
+
+```rust
+code!("let v = vec![1, 2, 3];
+&v[1..]" => {
+    let v = vec![1, 2, 3];
+} &v[1..])
+```
+
+A question's right answer comes first; the window mixes up the choices.
+Answers are written as `{:?}` writes them (`"hi"` with its quotes,
+`Some(3)`, `[1, 2]`), or `PANICS` for code that panics. `kit/tests/lessons.rs`
+checks that the text and the code are the same (apart from spaces), that the
+first choice is what the code gives and no other choice is, and that every
+example runs. Give the lesson a short `label` for its button, the lessons to
+read first in `before`, and the patterns that find it in `code`,
+`signature` and `hint`. Keep the words plain: learners may be children.
 
 ## Conventions
 
@@ -122,7 +166,11 @@ cargo run -p shots -- solved <id> solved.png
 
 `shots` draws a screen to a PNG without opening a window, after running
 actions such as `hover:X,Y`, `click:X,Y`, `press:X,Y`/`release:X,Y` for a
-drag, `key:ArrowLeft` and `key:Ctrl+Z` (see `tools/shots/src/main.rs`). Then, in a copy of this folder, fill in the steps
+drag, `key:ArrowLeft` and `key:Ctrl+Z` (see `tools/shots/src/main.rs`).
+`label:Map` clicks the button called Map, `lesson:map` and `quizzes` open
+the quiz window, and `scroll:X,Y,DY` turns the mouse wheel. Each learning-mode
+run prints its results as `KIT_RESULTS_BEFORE=...`; set that variable (with
+other numbers) to see the toast and notes for a save. Then, in a copy of this folder, fill in the steps
 one at a time; after each, `cargo run -p <id>-learn -- --check` should count
 one more step done, and `cargo run -p shots -- learn-real <id> step.png ...`
 should show the game doing what that step's `try_it` says.

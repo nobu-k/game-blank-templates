@@ -2,8 +2,11 @@
 //! the checks for each step, and learning mode.
 
 pub mod checks;
+pub mod feedback;
 pub mod guide;
 pub mod learn;
+pub mod lessons;
+pub mod quiz;
 pub mod random;
 pub mod shell;
 pub mod storage;

@@ -1,5 +1,6 @@
 //! Pictures of the games without a screen, to check how they look and play.
 //! Nothing opens on the desktop: frames are drawn in memory and saved as PNGs.
+//! Scores and finished quizzes stay in memory too, so they start empty.
 //!
 //!     cargo run -p shots -- home OUT.png
 //!     cargo run -p shots -- play GAME OUT.png [ACTION...]
@@ -18,10 +19,20 @@
 //!         with modifiers: key:Ctrl+Z, key:Shift+Tab)
 //!     frames:N    shot:FILE.png (an extra picture along the way)
 //!     wait:SECONDS (real time, for rebuilds)    run:SHELL-COMMAND
+//!     label:TEXT (clicks the button or link called TEXT, such as label:Map)
+//!     scroll:X,Y,DY (the mouse wheel at X,Y: a positive DY scrolls down)
+//!     lesson:ID (opens a lesson's quiz)    quizzes (opens the list of all lessons)
+//!
+//! In learning mode, KIT_RESULTS_BEFORE=... gives the results from before a
+//! save, to show what it changed: the toast, the card or the note. Each run
+//! prints the results it measured, in that form.
 
 use eframe::egui::{self, Event, Key, Modifiers, PointerButton, pos2, vec2};
 use egui_kittest::Harness;
+use egui_kittest::kittest::Queryable;
+use kit::feedback::{self, Snapshot};
 use kit::learn::LearnApp;
+use kit::quiz::Quizzes;
 
 #[derive(Clone, Copy, PartialEq)]
 enum Mode {
@@ -31,17 +42,38 @@ enum Mode {
     Watch,
 }
 
-fn open<R: Copy + 'static>(ctx: &egui::Context, setup: kit::learn::Setup<R>, mode: Mode) -> Box<dyn eframe::App> {
-    if mode == Mode::Learn || mode == Mode::Solved {
-        return Box::new(LearnApp::measured(ctx, setup));
-    }
-    // The learner's program sits next to this one.
-    let program = std::env::current_exe().unwrap().with_file_name(setup.package);
-    let progress = kit::learn::measure_in_child(&setup, &program);
-    Box::new(LearnApp::new(ctx, setup, progress, mode == Mode::Watch))
+/// Something that can show the quiz window.
+trait App: eframe::App {
+    fn quizzes(&mut self) -> &mut Quizzes;
 }
 
-fn learning(game: &str, mode: Mode, ctx: &egui::Context) -> Box<dyn eframe::App> {
+impl<R: Copy + 'static> App for LearnApp<R> {
+    fn quizzes(&mut self) -> &mut Quizzes {
+        LearnApp::quizzes(self)
+    }
+}
+
+impl App for kit::PlayApp {
+    fn quizzes(&mut self) -> &mut Quizzes {
+        kit::PlayApp::quizzes(self)
+    }
+}
+
+fn open<R: Copy + 'static>(ctx: &egui::Context, setup: kit::learn::Setup<R>, mode: Mode) -> Box<dyn App> {
+    let app = if mode == Mode::Learn || mode == Mode::Solved {
+        LearnApp::measured(ctx, setup)
+    } else {
+        // The learner's program sits next to this one.
+        let program = std::env::current_exe().unwrap().with_file_name(setup.package);
+        let progress = kit::learn::measure_in_child(&setup, &program);
+        LearnApp::new(ctx, setup, progress, mode == Mode::Watch)
+    };
+    println!("results: {}={}", feedback::VARIABLE, Snapshot::of(app.progress()).to_text());
+    let feedback = feedback::since_restart(app.progress());
+    Box::new(app.with_feedback(feedback))
+}
+
+fn learning(game: &str, mode: Mode, ctx: &egui::Context) -> Box<dyn App> {
     match game {
         "samegame" => open(ctx, samegame::learning(if mode == Mode::Solved { samegame::SOLUTION } else { samegame_learn::RULES }), mode),
         "lightsout" => open(ctx, lightsout::learning(if mode == Mode::Solved { lightsout::SOLUTION } else { lightsout_learn::RULES }), mode),
@@ -74,7 +106,7 @@ fn learning(game: &str, mode: Mode, ctx: &egui::Context) -> Box<dyn eframe::App>
     }
 }
 
-struct Wrapped(Box<dyn eframe::App>);
+struct Wrapped(Box<dyn App>);
 
 impl eframe::App for Wrapped {
     fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
@@ -97,6 +129,7 @@ fn main() {
         _ => (rest[0].clone(), rest[1].clone(), &rest[2..]),
     };
     println!("shots started, process {}", std::process::id());
+    kit::storage::use_memory();
     let size = if command.starts_with("learn") || command == "solved" { vec2(1440.0, 860.0) } else { vec2(1040.0, 780.0) };
     let mut harness = Harness::builder().with_size(size).with_step_dt(1.0 / 60.0).build_eframe(|cc| {
         let ctx = cc.egui_ctx.clone();
@@ -170,6 +203,29 @@ fn main() {
                 println!("ran {value}: {status}");
             }
             "shot" => save(&mut harness, value),
+            "scroll" => {
+                let mut parts = value.split(',').map(|part| part.parse::<f32>().unwrap());
+                let (x, y, dy) = (parts.next().unwrap(), parts.next().unwrap(), parts.next().unwrap());
+                harness.hover_at(pos2(x, y));
+                harness.run_steps(1);
+                harness.event(Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta: vec2(0.0, -dy), modifiers: Modifiers::NONE });
+                harness.run_steps(10);
+            }
+            "label" => {
+                // egui sees a click better when the mouse was on the button a moment before.
+                harness.get_by_label(value).hover();
+                harness.run_steps(2);
+                harness.get_by_label(value).click();
+                harness.run_steps(2);
+            }
+            "lesson" => {
+                harness.state_mut().0.quizzes().open(value);
+                harness.run_steps(2);
+            }
+            "quizzes" => {
+                harness.state_mut().0.quizzes().open_all();
+                harness.run_steps(2);
+            }
             other => panic!("unknown action {other}"),
         }
     }

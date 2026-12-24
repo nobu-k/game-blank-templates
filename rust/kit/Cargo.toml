@@ -8,3 +8,6 @@ publish.workspace = true
 
 [dependencies]
 eframe.workspace = true
+
+[dev-dependencies]
+egui_kittest.workspace = true

@@ -20,6 +20,11 @@ cargo run                    # pick a game from the list
 cargo run -- samegame        # or open one directly
 ```
 
+Above the games, **Quizzes on the basics** opens short lessons on the parts of
+Rust the games are made of, such as `.map()`, `.filter()`, loops and
+`Option`. Each one explains a thing with an example and asks a few questions.
+They are all optional.
+
 ## Build the games yourself
 
 Each game has its own learning crate in `learn/<game>/`:
@@ -38,6 +43,17 @@ starts again. If your code doesn't compile, the panel shows Rust's error
 message instead. When every check passes, the panel says what to try in the
 game, and moves on to the next step. Stuck? Open the hint. Every solution is
 in `games/<game>/src/game.rs`, under the same name.
+
+After each save, a message over the game says what changed: a step passed,
+more checks pass (or fewer), a step that passed stopped passing, or nothing
+changed. The panel says the same at the top, with a bar for the checks
+(green for the ones that pass) and how long ago they ran. When a step passes,
+a green card says so and what to try in the game.
+
+Under each step, **Useful here** has a button for each lesson that helps
+with it: the ones about what the finished function uses. The link at the
+bottom of the panel opens the list of all of them. A lesson you got all
+right gets a ✓ on its button and in the list.
 
 No window? `cargo run -p samegame-learn -- --check` shows the same in the terminal.
 
@@ -78,7 +94,8 @@ cargo test --workspace
 ```
 
 This checks every step on the finished functions and plays each game through
-its window, without showing it.
+its window, without showing it. It also runs every piece of code in the
+lessons, so each right answer really is what the code gives.
 
 ## How it's organized
 
@@ -93,7 +110,8 @@ its window, without showing it.
 - `kit/`: colors, drawing helpers, the list of games, the checks, the guide,
   and learning mode, which checks the learner's code in a second process (so
   a function that never stops can't take the window with it), and rebuilds
-  and restarts when a file is saved.
+  and restarts when a file is saved. `kit/src/lessons/list.rs` holds the
+  lessons, and `kit/src/quiz.rs` the window that shows them.
 - `play/`: the program with every game in it.
 - `tools/shots/`: draws any screen to a PNG without opening a window.
 

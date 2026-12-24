@@ -19,6 +19,21 @@ pub const PASS: Color32 = Color32::from_rgb(26, 122, 72);
 pub const FAIL: Color32 = Color32::from_rgb(179, 38, 30);
 pub const WHITE: Color32 = Color32::from_rgb(255, 255, 255);
 
+// Good, warning and bad news in learning mode: what the last save changed,
+// and the answers in the quizzes. The same as the web's --good, --warn and --bad.
+pub const GOOD: Color32 = Color32::from_rgb(26, 122, 72);
+pub const GOOD_TEXT: Color32 = Color32::from_rgb(15, 90, 54);
+pub const GOOD_BACK: Color32 = Color32::from_rgb(220, 245, 230);
+pub const WARN_TEXT: Color32 = Color32::from_rgb(122, 67, 0);
+pub const WARN_BACK: Color32 = Color32::from_rgb(255, 240, 217);
+pub const BAD: Color32 = Color32::from_rgb(196, 51, 42);
+pub const BAD_TEXT: Color32 = Color32::from_rgb(156, 34, 27);
+pub const BAD_BACK: Color32 = Color32::from_rgb(253, 227, 225);
+/// A check that fails, in the bar of checks.
+pub const BAD_LIGHT: Color32 = Color32::from_rgb(240, 198, 194);
+/// The dark veil behind a window over everything.
+pub const BACKDROP: Color32 = Color32::from_rgba_premultiplied(3, 7, 10, 140);
+
 pub const RED: Color32 = Color32::from_rgb(238, 90, 82);
 pub const RED_INK: Color32 = Color32::from_rgb(163, 35, 31);
 pub const YELLOW: Color32 = Color32::from_rgb(244, 193, 61);

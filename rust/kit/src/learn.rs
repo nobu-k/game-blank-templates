@@ -13,9 +13,10 @@ use std::sync::OnceLock;
 use std::sync::mpsc::{self, Receiver};
 use std::time::{Duration, Instant, SystemTime};
 
-use eframe::egui::{self, Align2, CentralPanel, Frame, Margin, SidePanel, Stroke, pos2, vec2};
+use eframe::egui::{self, Align2, CentralPanel, Event, Frame, Margin, SidePanel, Stroke, pos2, vec2};
 
 use crate::checks::{self, Outcome, Progress, Step};
+use crate::feedback::{self, Feedback, Snapshot};
 use crate::guide::{Guide, Status};
 use crate::shell::{Game, Meta};
 use crate::{storage, theme, ui};
@@ -24,7 +25,7 @@ const CHILD_FLAG: &str = "--run-checks-for-learning-mode";
 const CHECK_TIME_LIMIT: Duration = Duration::from_secs(10);
 
 /// The workspace folder, the one with the top Cargo.toml.
-fn workspace() -> PathBuf {
+pub(crate) fn workspace() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).parent().expect("kit is inside the workspace").to_path_buf()
 }
 
@@ -69,6 +70,9 @@ pub fn run<R: Copy + 'static>(setup: Setup<R>) -> eframe::Result {
         std::process::exit(0);
     }
 
+    // What the save that started this program changed, if one did.
+    let feedback = feedback::since_restart(&progress);
+
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title(format!("{} – learning mode", setup.meta.title))
@@ -79,7 +83,7 @@ pub fn run<R: Copy + 'static>(setup: Setup<R>) -> eframe::Result {
     eframe::run_native(
         setup.package,
         options,
-        Box::new(move |cc| Ok(Box::new(LearnApp::new(&cc.egui_ctx, setup, progress, true)))),
+        Box::new(move |cc| Ok(Box::new(LearnApp::new(&cc.egui_ctx, setup, progress, true).with_feedback(feedback)))),
     )
 }
 
@@ -261,7 +265,14 @@ impl<R: Copy + 'static> LearnApp<R> {
             }
         };
         let seen = if watch { Some(fingerprint(&workspace().join(setup.folder).join("src"))) } else { None };
-        LearnApp { setup, progress, game, crash, guide: Guide::default(), watch, seen, last_look: Instant::now(), build: Build::Idle }
+        let guide = Guide::new(setup.meta.id);
+        LearnApp { setup, progress, game, crash, guide, watch, seen, last_look: Instant::now(), build: Build::Idle }
+    }
+
+    /// Tells the learner what the save that started this program changed.
+    pub fn with_feedback(mut self, feedback: Option<Feedback>) -> Self {
+        self.guide.set_feedback(feedback);
+        self
     }
 
     /// Runs the checks here, without a second process. For tests and screenshots.
@@ -272,6 +283,11 @@ impl<R: Copy + 'static> LearnApp<R> {
 
     pub fn progress(&self) -> &Progress {
         &self.progress
+    }
+
+    /// The window with the lessons and quizzes.
+    pub fn quizzes(&mut self) -> &mut crate::quiz::Quizzes {
+        &mut self.guide.quizzes
     }
 
     fn look_for_changes(&mut self) {
@@ -286,7 +302,7 @@ impl<R: Copy + 'static> LearnApp<R> {
         }
         if let Build::Running(done) = &self.build {
             match done.try_recv() {
-                Ok(Ok(())) => restart(),
+                Ok(Ok(())) => restart(Snapshot::of(&self.progress)),
                 Ok(Err(errors)) => self.build = Build::Failed(errors),
                 Err(_) => {}
             }
@@ -313,7 +329,15 @@ impl<R: Copy + 'static> eframe::App for LearnApp<R> {
             .frame(Frame::new().fill(theme::CONTROL).stroke(Stroke::new(1.0, theme::CONTROL_EDGE)))
             .show(ctx, |ui| self.guide.ui(ui, &folder, &self.progress, status));
 
-        CentralPanel::default().frame(Frame::new().fill(theme::PAGE).inner_margin(Margin::same(8))).show(ctx, |ui| {
+        // While the quiz window is open, keys are for it, not for the game.
+        if self.guide.quizzes.is_open() {
+            ctx.input_mut(|input| {
+                input.events.retain(|event| !matches!(event, Event::Key { .. } | Event::Text(_)));
+                input.keys_down.clear();
+            });
+        }
+
+        let game = CentralPanel::default().frame(Frame::new().fill(theme::PAGE).inner_margin(Margin::same(8))).show(ctx, |ui| {
             if let Some(message) = &self.progress.stopped {
                 stopped_screen(ui, "Your code stopped the program", message);
             } else if let Some(message) = &self.crash {
@@ -325,6 +349,7 @@ impl<R: Copy + 'static> eframe::App for LearnApp<R> {
                 self.game = None;
             }
         });
+        self.guide.toast(ctx, game.response.rect, &self.progress);
     }
 }
 
@@ -419,10 +444,12 @@ fn move_program_aside() {}
 #[cfg(not(windows))]
 fn put_program_back() {}
 
-/// Starts the freshly built program in place of this one.
-fn restart() -> ! {
+/// Starts the freshly built program in place of this one, and tells it the
+/// results from before, so that it can say what the save changed.
+fn restart(before: Snapshot) -> ! {
     let mut command = Command::new(program());
     command.args(std::env::args_os().skip(1));
+    command.env(feedback::VARIABLE, before.to_text());
     #[cfg(unix)]
     {
         use std::os::unix::process::CommandExt;
